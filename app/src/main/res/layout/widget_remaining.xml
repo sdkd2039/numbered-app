@@ -38,6 +38,7 @@
                 android:src="@drawable/residual" />
 
             <TextView
+                android:fontFamily="@font/year_of_camel_bold"
                 android:id="@+id/remaining_event_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -76,6 +77,7 @@
                 android:paddingEnd="3dp">
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:id="@+id/remaining_days"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -87,6 +89,7 @@
                     tools:text="120" />
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
@@ -113,6 +116,7 @@
                 android:paddingEnd="3dp">
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:id="@+id/remaining_hours"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -124,6 +128,7 @@
                     tools:text="08" />
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
@@ -150,6 +155,7 @@
                 android:paddingEnd="3dp">
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:id="@+id/remaining_minutes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -161,6 +167,7 @@
                     tools:text="42" />
 
                 <TextView
+                    android:fontFamily="@font/year_of_camel_bold"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
@@ -187,6 +194,7 @@
             android:progressDrawable="@drawable/widget_progress_glass" />
 
         <TextView
+            android:fontFamily="@font/year_of_camel_bold"
             android:id="@+id/remaining_hijri_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
