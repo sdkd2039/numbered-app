@@ -56,9 +56,8 @@ class MainActivity : AppCompatActivity() {
         webSettings.builtInZoomControls = false
         webSettings.displayZoomControls = false
         webSettings.textZoom = 100
-        // تشغيل البث المباشر (قناة السنة النبوية من elahmad.ru) داخل التطبيق
+        // تشغيل البث المباشر (يوتيوب) داخل التطبيق
         webSettings.mediaPlaybackRequiresUserGesture = false
-        webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         webSettings.javaScriptCanOpenWindowsAutomatically = false
         webSettings.setSupportMultipleWindows(false)
 
