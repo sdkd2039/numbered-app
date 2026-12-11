@@ -10,9 +10,13 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -30,6 +34,8 @@ import java.net.URISyntaxException
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var fullscreenView: View? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
 
     private val homeUrl = "https://numbered.casacam.net/NumberedApp"
 
@@ -50,6 +56,11 @@ class MainActivity : AppCompatActivity() {
         webSettings.builtInZoomControls = false
         webSettings.displayZoomControls = false
         webSettings.textZoom = 100
+        // تشغيل البث المباشر (قناة السنة النبوية من elahmad.ru) داخل التطبيق
+        webSettings.mediaPlaybackRequiresUserGesture = false
+        webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        webSettings.javaScriptCanOpenWindowsAutomatically = false
+        webSettings.setSupportMultipleWindows(false)
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
@@ -80,6 +91,25 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 injectDownloadSupport(view)
             }
+        }
+
+        // مطلوب لتشغيل الفيديو داخل iframe وعرضه بملء الشاشة
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                if (fullscreenView != null) { callback.onCustomViewHidden(); return }
+                fullscreenView = view
+                fullscreenCallback = callback
+                (window.decorView as ViewGroup).addView(
+                    view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                )
+                view.setBackgroundColor(android.graphics.Color.BLACK)
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+
+            override fun onHideCustomView() { exitFullscreen() }
         }
 
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
@@ -266,8 +296,21 @@ class MainActivity : AppCompatActivity() {
         webView.saveState(outState); super.onSaveInstanceState(outState)
     }
 
+    private fun exitFullscreen() {
+        val view = fullscreenView ?: return
+        (window.decorView as ViewGroup).removeView(view)
+        fullscreenView = null
+        fullscreenCallback?.onCustomViewHidden()
+        fullscreenCallback = null
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { if (webView.canGoBack()) webView.goBack() else super.onBackPressed() }
+    override fun onBackPressed() {
+        if (fullscreenView != null) { exitFullscreen(); return }
+        if (webView.canGoBack()) webView.goBack() else super.onBackPressed() }
 
     override fun onDestroy() {
         webView.stopLoading(); webView.destroy(); super.onDestroy()
