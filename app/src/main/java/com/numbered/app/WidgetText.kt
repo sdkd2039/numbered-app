@@ -19,7 +19,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 /**
- * يرسم نصوص الويدجت بخط "The Year of The Camel" كصورة،
+ * يرسم نصوص الويدجت بخط "The Year of Handicrafts" كصورة،
  * فيظهر بنفس الشكل على كل الأجهزة مهما كان خط الجهاز.
  *
  * الصورة شفافة (قناع ALPHA_8) واللون يأتي من android:tint في ملف التصميم،
@@ -27,7 +27,7 @@ import kotlin.math.min
  */
 object WidgetText {
 
-    private const val FONT_ASSET = "fonts/year_of_camel_bold.otf"
+    private const val FONT_ASSET = "fonts/year_of_handicrafts_bold.otf"
 
     @Volatile
     private var cachedTypeface: Typeface? = null
