@@ -63,6 +63,17 @@ class DhikrWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        // إعادة رسم النصوص عند تغيير حجم الويدجت
+        updateWidget(context, appWidgetManager, appWidgetId)
+    }
+
     override fun onReceive(
         context: Context,
         intent: Intent
@@ -462,30 +473,29 @@ class DhikrWidget : AppWidgetProvider() {
                 R.layout.widget_dhikr
             )
 
+        // عرض النصوص حسب مقاس الويدجت (بالـ dp)
+        val widthDp =
+            WidgetText.widgetWidthDp(context, widgetId).toFloat()
+        val catW = widthDp - 88f
+        val textW = widthDp - 24f
+        val buttonW = (widthDp - 20f) / 3f - 8f
+
+        WidgetText.set(context, views, R.id.dhikr_previous, "السابق", 11f, buttonW)
+        WidgetText.set(context, views, R.id.dhikr_reset, "تصفير", 11f, buttonW)
+        WidgetText.set(context, views, R.id.dhikr_next, "التالي", 11f, buttonW)
+
         val data =
             DhikrRepository.load(context)
 
         if (data.isEmpty()) {
 
-            views.setTextViewText(
-                R.id.dhikr_category,
-                "الأذكار"
-            )
+            WidgetText.set(context, views, R.id.dhikr_category, "الأذكار", 13f, catW)
 
-            views.setTextViewText(
-                R.id.dhikr_text,
-                "تعذر قراءة بيانات الأذكار"
-            )
+            WidgetText.set(context, views, R.id.dhikr_text, "تعذر قراءة بيانات الأذكار", 15f, textW, maxLines = 5, lineSpacingDp = 3f)
 
-            views.setTextViewText(
-                R.id.dhikr_count,
-                "0"
-            )
+            WidgetText.set(context, views, R.id.dhikr_count, "0", 24f, 60f)
 
-            views.setTextViewText(
-                R.id.dhikr_target,
-                "من 0"
-            )
+            WidgetText.set(context, views, R.id.dhikr_target, "من 0", 9f, textW)
 
             manager.updateAppWidget(
                 widgetId,
@@ -517,25 +527,13 @@ class DhikrWidget : AppWidgetProvider() {
 
         if (list.isEmpty()) {
 
-            views.setTextViewText(
-                R.id.dhikr_category,
-                "الأذكار"
-            )
+            WidgetText.set(context, views, R.id.dhikr_category, "الأذكار", 13f, catW)
 
-            views.setTextViewText(
-                R.id.dhikr_text,
-                "لا توجد أذكار"
-            )
+            WidgetText.set(context, views, R.id.dhikr_text, "لا توجد أذكار", 15f, textW, maxLines = 5, lineSpacingDp = 3f)
 
-            views.setTextViewText(
-                R.id.dhikr_count,
-                "0"
-            )
+            WidgetText.set(context, views, R.id.dhikr_count, "0", 24f, 60f)
 
-            views.setTextViewText(
-                R.id.dhikr_target,
-                "من 0"
-            )
+            WidgetText.set(context, views, R.id.dhikr_target, "من 0", 9f, textW)
 
             manager.updateAppWidget(
                 widgetId,
@@ -578,25 +576,13 @@ class DhikrWidget : AppWidgetProvider() {
                 target
             )
 
-        views.setTextViewText(
-            R.id.dhikr_category,
-            item.category
-        )
+        WidgetText.set(context, views, R.id.dhikr_category, item.category, 13f, catW)
 
-        views.setTextViewText(
-            R.id.dhikr_text,
-            item.text
-        )
+        WidgetText.set(context, views, R.id.dhikr_text, item.text, 15f, textW, maxLines = 5, lineSpacingDp = 3f)
 
-        views.setTextViewText(
-            R.id.dhikr_count,
-            current.toString()
-        )
+        WidgetText.set(context, views, R.id.dhikr_count, current.toString(), 24f, 60f)
 
-        views.setTextViewText(
-            R.id.dhikr_target,
-            "من $target"
-        )
+        WidgetText.set(context, views, R.id.dhikr_target, "من $target", 9f, textW)
 
         views.setProgressBar(
             R.id.dhikr_progress,

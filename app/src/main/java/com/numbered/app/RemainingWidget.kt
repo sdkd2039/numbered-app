@@ -27,6 +27,17 @@ class RemainingWidget : AppWidgetProvider() {
         scheduleNextUpdate(context)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        widgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, manager, widgetId, newOptions)
+        // إعادة رسم النصوص عند تغيير حجم الويدجت
+        updateWidget(context, widgetId)
+    }
+
     override fun onReceive(
         context: Context,
         intent: Intent
@@ -98,6 +109,17 @@ class RemainingWidget : AppWidgetProvider() {
                     R.layout.widget_remaining
                 )
 
+            // عرض النصوص حسب مقاس الويدجت (بالـ dp)
+            val widthDp =
+                WidgetText.widgetWidthDp(context, widgetId).toFloat()
+            val nameW = widthDp - 65f
+            val chipW = (widthDp - 20f) / 3f - 10f
+            val dateW = widthDp - 24f
+
+            WidgetText.set(context, views, R.id.remaining_days_label, "اليوم", 8f, chipW)
+            WidgetText.set(context, views, R.id.remaining_hours_label, "الساعة", 8f, chipW)
+            WidgetText.set(context, views, R.id.remaining_minutes_label, "الدقيقة", 8f, chipW)
+
             val now =
                 System.currentTimeMillis()
 
@@ -109,30 +131,15 @@ class RemainingWidget : AppWidgetProvider() {
 
             if (nextEvent == null) {
 
-                views.setTextViewText(
-                    R.id.remaining_event_name,
-                    "لا توجد مناسبة قادمة"
-                )
+                WidgetText.set(context, views, R.id.remaining_event_name, "لا توجد مناسبة قادمة", 15f, nameW)
 
-                views.setTextViewText(
-                    R.id.remaining_days,
-                    "0"
-                )
+                WidgetText.set(context, views, R.id.remaining_days, "0", 21f, chipW)
 
-                views.setTextViewText(
-                    R.id.remaining_hours,
-                    "0"
-                )
+                WidgetText.set(context, views, R.id.remaining_hours, "0", 21f, chipW)
 
-                views.setTextViewText(
-                    R.id.remaining_minutes,
-                    "0"
-                )
+                WidgetText.set(context, views, R.id.remaining_minutes, "0", 21f, chipW)
 
-                views.setTextViewText(
-                    R.id.remaining_hijri_date,
-                    ""
-                )
+                WidgetText.set(context, views, R.id.remaining_hijri_date, "", 8f, dateW)
 
                 views.setViewVisibility(
                     R.id.remaining_days_box,
@@ -194,30 +201,15 @@ class RemainingWidget : AppWidgetProvider() {
                         MILLIS_PER_HOUR
                 ) / MILLIS_PER_MINUTE
 
-            views.setTextViewText(
-                R.id.remaining_event_name,
-                nextEvent.name
-            )
+            WidgetText.set(context, views, R.id.remaining_event_name, nextEvent.name, 15f, nameW)
 
-            views.setTextViewText(
-                R.id.remaining_days,
-                days.toString()
-            )
+            WidgetText.set(context, views, R.id.remaining_days, days.toString(), 21f, chipW)
 
-            views.setTextViewText(
-                R.id.remaining_hours,
-                hours.toString()
-            )
+            WidgetText.set(context, views, R.id.remaining_hours, hours.toString(), 21f, chipW)
 
-            views.setTextViewText(
-                R.id.remaining_minutes,
-                minutes.toString()
-            )
+            WidgetText.set(context, views, R.id.remaining_minutes, minutes.toString(), 21f, chipW)
 
-            views.setTextViewText(
-                R.id.remaining_hijri_date,
-                "${nextEvent.hijriDate} | ${nextEvent.gregorianDate}"
-            )
+            WidgetText.set(context, views, R.id.remaining_hijri_date, "${nextEvent.hijriDate} | ${nextEvent.gregorianDate}", 8f, dateW)
 
             views.setViewVisibility(
                 R.id.remaining_days_box,

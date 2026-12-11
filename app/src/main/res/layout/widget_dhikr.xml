@@ -25,35 +25,25 @@
             android:scaleType="centerInside"
             android:src="@drawable/male" />
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_category"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_vertical|start"
-            android:text="الصباح"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:maxLines="1"
-            android:ellipsize="end" />
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#FFFFFF" />
 
     </LinearLayout>
 
-    <TextView
-        android:fontFamily="@font/year_of_camel_bold"
+    <ImageView
         android:id="@+id/dhikr_text"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="5dp"
-        android:gravity="center"
-        android:text="جارٍ تحميل الذكر..."
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:lineSpacingExtra="3dp"
-        android:maxLines="5"
-        android:ellipsize="end" />
+        android:scaleType="centerInside"
+        android:importantForAccessibility="no"
+        android:tint="#FFFFFF" />
 
     <LinearLayout
         android:id="@+id/dhikr_counter_area"
@@ -66,28 +56,23 @@
         android:paddingTop="3dp"
         android:paddingBottom="4dp">
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_count"
             android:layout_width="64dp"
             android:layout_height="44dp"
-            android:gravity="center"
             android:background="@drawable/dhikr_counter_background"
-            android:text="0"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
-            android:maxLines="1" />
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#FFFFFF" />
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_target"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="من 0"
-            android:textColor="#AEBBCC"
-            android:textSize="9sp"
-            android:maxLines="1" />
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#AEBBCC" />
 
     </LinearLayout>
 
@@ -109,47 +94,41 @@
         android:gravity="center"
         android:layoutDirection="rtl">
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_previous"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
-            android:gravity="center"
-            android:text="السابق"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:background="@drawable/dhikr_button_background" />
+            android:background="@drawable/dhikr_button_background"
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#FFFFFF" />
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_reset"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
-            android:gravity="center"
-            android:text="تصفير"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:background="@drawable/dhikr_button_background" />
+            android:background="@drawable/dhikr_button_background"
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#FFFFFF" />
 
-        <TextView
-            android:fontFamily="@font/year_of_camel_bold"
+        <ImageView
             android:id="@+id/dhikr_next"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginStart="2dp"
             android:layout_marginEnd="2dp"
-            android:gravity="center"
-            android:text="التالي"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:background="@drawable/dhikr_button_background" />
+            android:background="@drawable/dhikr_button_background"
+            android:scaleType="centerInside"
+            android:importantForAccessibility="no"
+            android:tint="#FFFFFF" />
 
     </LinearLayout>
 
