@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <resources>
-
+    <!-- خلفية داكنة من أول لحظة لفتح التطبيق (بدون وميض أبيض) -->
+    <style name="Theme.Numbered" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/numbered_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/numbered_surface</item>
+    </style>
 </resources>

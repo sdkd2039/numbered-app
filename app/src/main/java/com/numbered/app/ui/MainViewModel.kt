@@ -1,0 +1,125 @@
+package com.sutstudio.numberedapp.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sutstudio.numberedapp.BuildConfig
+import com.sutstudio.numberedapp.data.AppUpdate
+import com.sutstudio.numberedapp.data.ContentRepository
+import com.sutstudio.numberedapp.data.Dhikr
+import com.sutstudio.numberedapp.data.DhikrCounter
+import com.sutstudio.numberedapp.data.Occasion
+import com.sutstudio.numberedapp.data.PulsePost
+import com.sutstudio.numberedapp.data.Section
+import com.sutstudio.numberedapp.data.Telawa
+import com.sutstudio.numberedapp.data.UpdateChecker
+import com.sutstudio.numberedapp.player.PlayerConnection
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+enum class Tab(val title: String) {
+    Telawat("تلاوات"),
+    Remaining("المتبقي"),
+    Dhikr("الذكر"),
+    Pulse("نبض العدة"),
+    Live("بث مباشر")
+}
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+
+    private val repo = ContentRepository(app)
+    private val updates = UpdateChecker(app)
+    val counter = DhikrCounter(app)
+    val player = PlayerConnection(app)
+
+    private val _tab = MutableStateFlow(Tab.Telawat)
+    val tab: StateFlow<Tab> = _tab.asStateFlow()
+
+    private val _telawat = MutableStateFlow(Section<Telawa>(loading = true))
+    val telawat: StateFlow<Section<Telawa>> = _telawat.asStateFlow()
+
+    private val _dhikr = MutableStateFlow(Section<Dhikr>(loading = true))
+    val dhikr: StateFlow<Section<Dhikr>> = _dhikr.asStateFlow()
+
+    private val _pulse = MutableStateFlow(Section<PulsePost>(loading = true))
+    val pulse: StateFlow<Section<PulsePost>> = _pulse.asStateFlow()
+
+    private val _occasions = MutableStateFlow<List<Occasion>>(emptyList())
+    val occasions: StateFlow<List<Occasion>> = _occasions.asStateFlow()
+
+    private val _update = MutableStateFlow<AppUpdate?>(null)
+    val update: StateFlow<AppUpdate?> = _update.asStateFlow()
+
+    /** يزيد كلما ضُغط على القسم الحالي مرة ثانية، فترجع قائمته لأعلى. */
+    private val _scrollToTop = MutableStateFlow(0)
+    val scrollToTop: StateFlow<Int> = _scrollToTop.asStateFlow()
+
+    init {
+        player.connect()
+        viewModelScope.launch { _occasions.value = repo.occasions() }
+        refreshTelawat()
+        refreshDhikr()
+        refreshPulse()
+        viewModelScope.launch { _update.value = updates.check(BuildConfig.VERSION_CODE) }
+    }
+
+    fun selectTab(t: Tab) {
+        if (_tab.value == t) _scrollToTop.value++ else _tab.value = t
+    }
+
+    fun onResume() {
+        counter.resetIfNewDay()
+    }
+
+    fun refreshTelawat() = viewModelScope.launch {
+        if (_telawat.value.items.isEmpty()) {
+            repo.cachedTelawat()?.let { _telawat.value = Section(it, loading = true, fromCache = true) }
+        }
+        _telawat.value = _telawat.value.copy(loading = true, error = null)
+        _telawat.value = try {
+            Section(repo.fetchTelawat())
+        } catch (_: Exception) {
+            _telawat.value.copy(loading = false, error = OFFLINE)
+        }
+    }
+
+    fun refreshDhikr() = viewModelScope.launch {
+        if (_dhikr.value.items.isEmpty()) {
+            _dhikr.value = Section(repo.cachedDhikr(), loading = true, fromCache = true)
+        }
+        _dhikr.value = try {
+            val fresh = repo.fetchDhikr()
+            if (fresh.isEmpty()) _dhikr.value.copy(loading = false) else Section(fresh)
+        } catch (_: Exception) {
+            _dhikr.value.copy(loading = false, error = if (_dhikr.value.items.isEmpty()) OFFLINE else null)
+        }
+    }
+
+    fun refreshPulse() = viewModelScope.launch {
+        if (_pulse.value.items.isEmpty()) {
+            repo.cachedPulse()?.let { _pulse.value = Section(it, loading = true, fromCache = true) }
+        }
+        _pulse.value = _pulse.value.copy(loading = true, error = null)
+        _pulse.value = try {
+            Section(repo.fetchPulse())
+        } catch (_: Exception) {
+            _pulse.value.copy(loading = false, error = OFFLINE)
+        }
+    }
+
+    fun dismissUpdate() {
+        _update.value?.let { if (!it.required) updates.skip(it.versionCode) }
+        _update.value = null
+    }
+
+    override fun onCleared() {
+        player.release()
+        super.onCleared()
+    }
+
+    companion object {
+        const val OFFLINE = "تعذر الاتصال بالإنترنت"
+    }
+}
