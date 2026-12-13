@@ -14,10 +14,12 @@ import com.sutstudio.numberedapp.data.Section
 import com.sutstudio.numberedapp.data.Telawa
 import com.sutstudio.numberedapp.data.UpdateChecker
 import com.sutstudio.numberedapp.player.PlayerConnection
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 enum class Tab(val title: String) {
     Telawat("تلاوات"),
@@ -63,6 +65,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshDhikr()
         refreshPulse()
         viewModelScope.launch { _update.value = updates.check(BuildConfig.VERSION_CODE) }
+        scheduleMidnightReset()
+    }
+
+    /** تصفير عدّادات الأذكار عند الساعة 12 ص (بداية يوم جديد) حتى لو كان التطبيق مفتوحًا. */
+    private fun scheduleMidnightReset() = viewModelScope.launch {
+        while (true) {
+            val now = Calendar.getInstance()
+            val midnight = (now.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            delay(midnight.timeInMillis - now.timeInMillis + 500)
+            counter.resetIfNewDay()
+        }
+    }
+
+    /** عند السحب بين الأقسام. */
+    fun setTab(t: Tab) {
+        _tab.value = t
     }
 
     fun selectTab(t: Tab) {

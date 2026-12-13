@@ -20,6 +20,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Site assets (logos, intro, font)
+        run: bash scripts/fetch-site-assets.sh
+
       - name: Launcher icon
         run: |
           ICON_URL="https://raw.githubusercontent.com/sdkd2039/Numbered/refs/heads/main/T401783946968724.png"

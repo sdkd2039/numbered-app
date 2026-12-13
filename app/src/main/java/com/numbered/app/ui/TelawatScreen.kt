@@ -1,6 +1,10 @@
 package com.sutstudio.numberedapp.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,6 +41,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.Player
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +67,8 @@ fun TelawatScreen(
     onDownload: (Telawa) -> Unit
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val mediaPlayer by player.player.collectAsStateWithLifecycle()
+    val fullscreen = LocalFullscreen.current
     val q = normalizeArabic(query)
     val shown = if (q.isEmpty()) section.items else section.items.filter {
         normalizeArabic(it.title).contains(q) || normalizeArabic(it.reader).contains(q)
@@ -109,11 +120,11 @@ fun TelawatScreen(
                     TelawaCard(
                         telawa = t,
                         playerState = playerState,
+                        player = mediaPlayer,
+                        fullscreen = fullscreen,
                         onPlay = {
                             player.playOrToggle(PlayItem(t.id, t.title, t.reader, t.url, isLive = false))
                         },
-                        onSeekBy = player::seekBy,
-                        onSeekTo = player::seekTo,
                         onDownload = { onDownload(t) }
                     )
                 }
@@ -127,31 +138,55 @@ fun TelawatScreen(
 private fun TelawaCard(
     telawa: Telawa,
     playerState: PlayerUi,
+    player: Player?,
+    fullscreen: FullscreenController,
     onPlay: () -> Unit,
-    onSeekBy: (Long) -> Unit,
-    onSeekTo: (Long) -> Unit,
     onDownload: () -> Unit
 ) {
     val isCurrent = playerState.mediaId == telawa.id
-    val playing = isCurrent && playerState.isPlaying
     NCard(highlighted = isCurrent) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledIconButton(
-                onClick = onPlay,
-                modifier = Modifier.size(54.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = NColors.Gold, contentColor = NColors.Background)
-            ) {
-                if (isCurrent && playerState.isBuffering) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = NColors.Background, strokeWidth = 2.dp)
-                } else {
-                    Icon(
-                        painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
-                        if (playing) "إيقاف مؤقت" else "تشغيل"
-                    )
+        // التلاوة المرئية: الفيديو نفسه داخل البطاقة، مثل الموقع
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isCurrent) {
+                VideoSurface(
+                    player = player,
+                    attached = !fullscreen.videoFullscreen,
+                    onFullscreen = fullscreen::toggleVideo,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(listOf(NColors.SurfaceHigh, Color.Black))
+                        )
+                        .clickable(onClick = onPlay),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier.size(64.dp).clip(CircleShape).background(NColors.Gold),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_play),
+                            "تشغيل",
+                            tint = NColors.Background,
+                            modifier = Modifier.size(34.dp)
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.width(14.dp))
+        }
+        Spacer(Modifier.size(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
                     telawa.title,
@@ -165,27 +200,7 @@ private fun TelawaCard(
                 }
             }
             IconButton(onClick = onDownload) {
-                Icon(painterResource(R.drawable.ic_download), "تحميل", tint = NColors.Muted)
-            }
-        }
-
-        if (isCurrent) {
-            Spacer(Modifier.size(10.dp))
-            SeekBar(playerState, onSeekTo)
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { onSeekBy(-10_000) }) {
-                    Icon(painterResource(R.drawable.ic_forward), "رجوع 10 ثواني", tint = NColors.Gold)
-                }
-                Text("10 ث", color = NColors.Muted, style = MaterialTheme.typography.labelSmall)
-                Spacer(Modifier.width(32.dp))
-                Text("10 ث", color = NColors.Muted, style = MaterialTheme.typography.labelSmall)
-                IconButton(onClick = { onSeekBy(10_000) }) {
-                    Icon(painterResource(R.drawable.ic_rewind), "تقديم 10 ثواني", tint = NColors.Gold)
-                }
+                Icon(painterResource(R.drawable.ic_download), "تحميل", tint = NColors.Gold)
             }
         }
     }

@@ -34,6 +34,9 @@ workflows:
             curl -fL "$ICON_URL" -o "app/src/main/res/mipmap-${density}/ic_launcher.png" || exit 1
           done
 
+          echo "=== Fetching site assets (logos, intro, font) ==="
+          bash scripts/fetch-site-assets.sh
+
           echo "=== Building DEBUG APK ==="
           chmod +x gradlew
           ./gradlew --version
@@ -96,6 +99,9 @@ workflows:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             curl -fL "$ICON_URL" -o "app/src/main/res/mipmap-${density}/ic_launcher.png" || exit 1
           done
+
+          echo "=== Fetching site assets (logos, intro, font) ==="
+          bash scripts/fetch-site-assets.sh
 
           echo "=== Building RELEASE APK ==="
           chmod +x gradlew

@@ -58,6 +58,10 @@ class PlayerConnection(context: Context) {
     private var ticker: Job? = null
     private val liveIds = HashSet<String>()
 
+    /** المشغّل نفسه، تربطه شاشة الفيديو (PlayerView) لعرض التلاوة المرئية. */
+    private val _player = MutableStateFlow<Player?>(null)
+    val player: StateFlow<Player?> = _player.asStateFlow()
+
     private val _state = MutableStateFlow(PlayerUi())
     val state: StateFlow<PlayerUi> = _state.asStateFlow()
 
@@ -79,6 +83,7 @@ class PlayerConnection(context: Context) {
         f.addListener({
             val c = runCatching { f.get() }.getOrNull() ?: return@addListener
             controller = c
+            _player.value = c
             c.addListener(listener)
             publish()
             pending?.invoke()
@@ -92,6 +97,7 @@ class PlayerConnection(context: Context) {
         future?.let { MediaController.releaseFuture(it) }
         future = null
         controller = null
+        _player.value = null
     }
 
     private fun withController(action: (MediaController) -> Unit) {

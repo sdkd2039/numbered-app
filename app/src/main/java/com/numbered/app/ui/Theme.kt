@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 
@@ -35,14 +34,19 @@ object NColors {
 /** خط «سنة الحِرَف» المستخدم في عناوين معدودات (موجود أصلًا داخل التطبيق). */
 val LocalTitleFont = staticCompositionLocalOf<FontFamily> { FontFamily.Default }
 
-private fun loadTitleFont(context: Context): FontFamily = try {
-    FontFamily(
-        androidx.compose.ui.text.font.Typeface(
-            android.graphics.Typeface.createFromAsset(context.assets, "fonts/year_of_handicrafts_bold.otf")
-        )
-    )
-} catch (_: Exception) {
-    FontFamily.Default
+/** خط الموقع (TheYearofHandicrafts)، ومعه النسخة المضمّنة في التطبيق احتياطًا. */
+private fun loadTitleFont(context: Context): FontFamily {
+    for (path in listOf("fonts/TheYearofHandicrafts-Bold.otf", "fonts/year_of_handicrafts_bold.otf")) {
+        try {
+            return FontFamily(
+                androidx.compose.ui.text.font.Typeface(
+                    android.graphics.Typeface.createFromAsset(context.assets, path)
+                )
+            )
+        } catch (_: Exception) {
+        }
+    }
+    return FontFamily.Default
 }
 
 @Composable
@@ -64,18 +68,33 @@ fun NumberedTheme(content: @Composable () -> Unit) {
         outline = NColors.Border,
         error = NColors.Red
     )
+    // خط الموقع لكل نصوص التطبيق، مثل الموقع تمامًا
     val base = Typography()
-    val typography = base.copy(
-        headlineSmall = base.headlineSmall.copy(fontFamily = titleFont, fontWeight = FontWeight.Bold),
-        titleLarge = base.titleLarge.copy(fontFamily = titleFont, fontWeight = FontWeight.Bold),
-        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.Bold),
-        bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 30.sp)
+    fun TextStyle.site() = copy(fontFamily = titleFont)
+    val typography = Typography(
+        displayLarge = base.displayLarge.site(),
+        displayMedium = base.displayMedium.site(),
+        displaySmall = base.displaySmall.site(),
+        headlineLarge = base.headlineLarge.site(),
+        headlineMedium = base.headlineMedium.site(),
+        headlineSmall = base.headlineSmall.site(),
+        titleLarge = base.titleLarge.site(),
+        titleMedium = base.titleMedium.site(),
+        titleSmall = base.titleSmall.site(),
+        bodyLarge = TextStyle(fontFamily = titleFont, fontSize = 17.sp, lineHeight = 30.sp),
+        bodyMedium = base.bodyMedium.site(),
+        bodySmall = base.bodySmall.site(),
+        labelLarge = base.labelLarge.site(),
+        labelMedium = base.labelMedium.site(),
+        labelSmall = base.labelSmall.site()
     )
     // التطبيق عربي بالكامل: الاتجاه من اليمين لليسار دائمًا حتى لو كانت لغة الجهاز غير العربية
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalTitleFont provides titleFont
     ) {
-        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = typography) {
+            androidx.compose.material3.ProvideTextStyle(typography.bodyMedium, content)
+        }
     }
 }

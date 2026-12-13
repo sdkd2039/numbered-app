@@ -1,5 +1,6 @@
 package com.sutstudio.numberedapp.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +39,24 @@ import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.Occasion
 import kotlinx.coroutines.delay
 
+/** الاسم كما يظهر في الموقع. */
+private fun displayName(name: String): String = when {
+    name.contains("رمضان") -> "شهر رمضان المبارك"
+    name.contains("الفطر") -> "عيد الفطر المبارك"
+    name.contains("الأضحى") || name.contains("الاضحى") -> "عيد الأضحى المبارك"
+    name.contains("عشر") -> "عشر ذي الحجة"
+    else -> name
+}
+
+/** الاسم المختصر في نص المشاركة (مثل الموقع). */
+private fun shareName(name: String): String = when {
+    name.contains("رمضان") -> "رمضان"
+    name.contains("الفطر") -> "عيد الفطر"
+    name.contains("الأضحى") || name.contains("الاضحى") -> "عيد الأضحى"
+    name.contains("عشر") -> "عشر ذي الحجة"
+    else -> name
+}
+
 @Composable
 fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
     val context = LocalContext.current
@@ -48,8 +67,13 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
             delay(1000 - now % 1000)
         }
     }
-    // أقرب أربعة مواعيد قادمة
-    val upcoming = occasions.filter { it.millis > now }.sortedBy { it.millis }.take(4)
+    // أقرب أربعة مواعيد قادمة (موعد واحد لكل مناسبة)
+    val upcoming = occasions
+        .filter { it.millis > now }
+        .sortedBy { it.millis }
+        .distinctBy { displayName(it.name) }
+        .take(4)
+    val year = upcoming.firstOrNull()?.hijriDate?.let { Regex("\\d{4}").find(it)?.value }
 
     LazyColumn(
         state = listState,
@@ -57,7 +81,7 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { SectionTitle("العد التنازلي") }
+        item { SectionTitle(if (year != null) "العد التنازلي للعام $year هـ" else "العد التنازلي") }
         if (upcoming.isEmpty()) item { EmptyState("لا توجد مواعيد قادمة مضافة حاليًا") }
         items(upcoming, key = { it.name + it.millis }) { o ->
             val diff = (o.millis - now).coerceAtLeast(0)
@@ -66,11 +90,11 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
             val minutes = (diff % 3_600_000) / 60_000
             val seconds = (diff % 60_000) / 1000
             NCard {
-                Text(o.name, style = MaterialTheme.typography.titleLarge, color = NColors.Text)
+                Text(displayName(o.name), style = MaterialTheme.typography.titleLarge, color = NColors.Text)
                 Text(
-                    "${o.hijriDate} · ${o.gregorianDate}",
+                    "${o.hijriDate} - ${o.gregorianDate}",
                     color = NColors.Muted,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,16 +103,18 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
                     TimeBox(minutes, "دقيقة", Modifier.weight(1f))
                     TimeBox(seconds, "ثانية", Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(6.dp))
-                TextButton(
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
                     onClick = {
                         shareText(
                             context,
-                            "⏳ المتبقي على ${o.name}:\n$days يوم و $hours ساعة و $minutes دقيقة.\n" +
+                            "⏳ المتبقي على ${shareName(o.name)}:\n$days يوم و $hours ساعة و $minutes دقيقة.\n" +
                                 "نسأل الله أن يبلغنا إياها ونحن بصحة وعافية.\n\n🔗 ${Config.SITE_URL}"
                         )
                     },
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, NColors.Border)
                 ) {
                     Icon(painterResource(R.drawable.ic_share), null, Modifier.size(18.dp), tint = NColors.Gold)
                     Spacer(Modifier.size(8.dp))

@@ -3,6 +3,9 @@ package com.sutstudio.numberedapp.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
@@ -41,6 +44,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -55,16 +64,28 @@ import com.sutstudio.numberedapp.data.Telawa
 import com.sutstudio.numberedapp.player.PlayerConnection
 import com.sutstudio.numberedapp.player.PlayerUi
 
+/** شعار القسم في الشريط السفلي (نفس صور الموقع). */
 private fun Tab.icon(): Int = when (this) {
-    Tab.Telawat -> R.drawable.ic_nav_telawat
-    Tab.Remaining -> R.drawable.ic_nav_remaining
-    Tab.Dhikr -> R.drawable.ic_nav_dhikr
-    Tab.Pulse -> R.drawable.ic_nav_pulse
-    Tab.Live -> R.drawable.ic_nav_live
+    Tab.Telawat -> R.drawable.logo_telawat
+    Tab.Remaining -> R.drawable.logo_remaining
+    Tab.Dhikr -> R.drawable.logo_dhikr
+    Tab.Pulse -> R.drawable.logo_pulse
+    Tab.Live -> R.drawable.ic_nav_live_site
+}
+
+/** شعار القسم في الأعلى (مثل الموقع: البث المباشر يعرض شعار معدودات). */
+private fun Tab.headerLogo(): Int = when (this) {
+    Tab.Live -> R.drawable.logo_numbered
+    else -> icon()
 }
 
 @Composable
-fun NumberedApp(vm: MainViewModel, onDownload: (Telawa) -> Unit) {
+fun NumberedApp(
+    vm: MainViewModel,
+    fullscreen: FullscreenController,
+    onDownload: (Telawa) -> Unit,
+    onDownloadImage: (String) -> Unit
+) {
     val context = LocalContext.current
     val tab by vm.tab.collectAsStateWithLifecycle()
     val telawat by vm.telawat.collectAsStateWithLifecycle()
@@ -79,13 +100,27 @@ fun NumberedApp(vm: MainViewModel, onDownload: (Telawa) -> Unit) {
     // لكل قسم موضع تمرير خاص به
     val lists: Map<Tab, LazyListState> = Tab.entries.associateWith { rememberLazyListState() }
 
+    // التنقل بين الأقسام بالسحب يمين ويسار (مثل الآيفون)، والشريط السفلي يتبعه
+    val pager = rememberPagerState(initialPage = tab.ordinal) { Tab.entries.size }
+    LaunchedEffect(tab) {
+        if (pager.currentPage != tab.ordinal) pager.animateScrollToPage(tab.ordinal)
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { vm.setTab(Tab.entries[it]) }
+    }
+
     // الضغط على القسم الحالي مرة ثانية يرجع لأعلى القائمة
     LaunchedEffect(scrollToTop) {
         if (scrollToTop > 0) lists[tab]?.animateScrollToItem(0)
     }
 
+    // مقدمة التطبيق مرة عند كل فتح
+    var showIntro by rememberSaveable { mutableStateOf(true) }
+
     // زر الرجوع: من أي قسم إلى «تلاوات» أولًا، ثم الخروج
     BackHandler(enabled = tab != Tab.Telawat) { vm.selectTab(Tab.Telawat) }
+    // ملء الشاشة يُغلق أولًا (مسجّل بعد السابق فله الأولوية)
+    BackHandler(enabled = fullscreen.isActive) { fullscreen.exit() }
 
     Scaffold(
         containerColor = NColors.Background,
@@ -104,20 +139,38 @@ fun NumberedApp(vm: MainViewModel, onDownload: (Telawa) -> Unit) {
             }
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            Crossfade(targetState = tab, label = "tab") { t ->
-                when (t) {
-                    Tab.Telawat -> TelawatScreen(
-                        telawat, playerState, vm.player, lists.getValue(t), vm::refreshTelawat, onDownload
-                    )
-                    Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
-                    Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
-                    Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse)
-                    Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t))
-                }
+        HorizontalPager(
+            state = pager,
+            modifier = Modifier.fillMaxSize().padding(padding),
+            key = { Tab.entries[it].name }
+        ) { page ->
+            val t = Tab.entries[page]
+            when (t) {
+                Tab.Telawat -> TelawatScreen(
+                    telawat, playerState, vm.player, lists.getValue(t), vm::refreshTelawat, onDownload
+                )
+                Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
+                Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
+                Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse, onDownloadImage)
+                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t))
             }
         }
     }
+
+    // التلاوة المرئية بملء الشاشة (أفقي)
+    if (fullscreen.videoFullscreen) {
+        val mediaPlayer by vm.player.player.collectAsStateWithLifecycle()
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            VideoSurface(
+                player = mediaPlayer,
+                attached = true,
+                onFullscreen = fullscreen::toggleVideo,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+
+    if (showIntro) SplashIntro(onDone = { showIntro = false })
 
     update?.let { u ->
         UpdateDialog(
@@ -131,21 +184,18 @@ fun NumberedApp(vm: MainViewModel, onDownload: (Telawa) -> Unit) {
 @Composable
 private fun Header(tab: Tab) {
     Column(Modifier.background(NColors.Background).statusBarsPadding()) {
-        Row(
-            Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            Modifier.fillMaxWidth().height(64.dp).padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(R.drawable.numbered),
-                contentDescription = "معدودات",
-                modifier = Modifier.size(38.dp)
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                tab.title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = NColors.Text
-            )
+            Crossfade(targetState = tab, label = "logo") { t ->
+                Image(
+                    painter = painterResource(t.headerLogo()),
+                    contentDescription = t.title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxHeight().width(170.dp)
+                )
+            }
         }
         HorizontalDivider(color = NColors.Border)
     }
@@ -158,13 +208,18 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
             NavigationBarItem(
                 selected = t == selected,
                 onClick = { onSelect(t) },
-                icon = { Icon(painterResource(t.icon()), contentDescription = null) },
-                label = { Text(t.title, maxLines = 1) },
+                icon = {
+                    Image(
+                        painter = painterResource(t.icon()),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(30.dp)
+                    )
+                },
+                label = { Text(t.title, maxLines = 1, fontWeight = if (t == selected) FontWeight.Bold else null) },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = NColors.Background,
                     selectedTextColor = NColors.Gold,
-                    indicatorColor = NColors.Gold,
-                    unselectedIconColor = NColors.Muted,
+                    indicatorColor = NColors.Gold.copy(alpha = 0.16f),
                     unselectedTextColor = NColors.Muted
                 )
             )

@@ -15,9 +15,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.content.ContextCompat
 import com.onesignal.OneSignal
 import com.sutstudio.numberedapp.data.Telawa
+import com.sutstudio.numberedapp.ui.FullscreenController
+import com.sutstudio.numberedapp.ui.LocalFullscreen
 import com.sutstudio.numberedapp.ui.MainViewModel
 import com.sutstudio.numberedapp.ui.NumberedApp
 import com.sutstudio.numberedapp.ui.NumberedTheme
@@ -32,16 +35,17 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val vm: MainViewModel by viewModels()
+    private val fullscreen by lazy { FullscreenController(this) }
 
     /** تحميل ينتظر إذن التخزين (أندرويد 9 وأقدم فقط). */
-    private var pendingDownload: Telawa? = null
+    private var pendingDownload: (() -> Unit)? = null
 
     private val storagePermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            val t = pendingDownload
+            val action = pendingDownload
             pendingDownload = null
-            if (granted && t != null) enqueueDownload(t)
-            else if (t != null) Toast.makeText(this, "يلزم إذن التخزين لحفظ التلاوة", Toast.LENGTH_SHORT).show()
+            if (granted) action?.invoke()
+            else if (action != null) Toast.makeText(this, "يلزم إذن التخزين لحفظ الملف", Toast.LENGTH_SHORT).show()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +57,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             NumberedTheme {
-                NumberedApp(vm = vm, onDownload = ::download)
+                CompositionLocalProvider(LocalFullscreen provides fullscreen) {
+                    NumberedApp(
+                        vm = vm,
+                        fullscreen = fullscreen,
+                        onDownload = ::download,
+                        onDownloadImage = ::downloadImage
+                    )
+                }
             }
         }
 
@@ -65,15 +76,35 @@ class MainActivity : ComponentActivity() {
         vm.onResume()
     }
 
-    private fun download(t: Telawa) {
+    private fun withStoragePermission(action: () -> Unit) {
         val needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
             PackageManager.PERMISSION_GRANTED
         if (needsPermission) {
-            pendingDownload = t
+            pendingDownload = action
             storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         } else {
-            enqueueDownload(t)
+            action()
+        }
+    }
+
+    private fun download(t: Telawa) = withStoragePermission { enqueueDownload(t) }
+
+    /** حفظ صورة منشور في مجلد الصور/معدودات. */
+    private fun downloadImage(url: String) = withStoragePermission {
+        try {
+            val last = Uri.parse(url).lastPathSegment.orEmpty()
+            val ext = last.substringAfterLast('.', "").lowercase().takeIf { it in setOf("jpg", "jpeg", "png", "webp", "gif") } ?: "jpg"
+            val fileName = "معدودات-${System.currentTimeMillis()}.$ext"
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(fileName)
+                .setDescription("معدودات — حفظ صورة")
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "معدودات/$fileName")
+            (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            Toast.makeText(this, "جاري حفظ الصورة", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "تعذر حفظ الصورة", Toast.LENGTH_SHORT).show()
         }
     }
 

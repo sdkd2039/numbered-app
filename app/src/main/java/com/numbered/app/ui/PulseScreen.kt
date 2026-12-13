@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -74,7 +75,12 @@ private fun linkify(text: String): AnnotatedString = buildAnnotatedString {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PulseScreen(section: Section<PulsePost>, listState: LazyListState, onRefresh: () -> Unit) {
+fun PulseScreen(
+    section: Section<PulsePost>,
+    listState: LazyListState,
+    onRefresh: () -> Unit,
+    onDownloadImage: (String) -> Unit
+) {
     val context = LocalContext.current
     var zoomImage by remember { mutableStateOf<String?>(null) }
 
@@ -111,17 +117,31 @@ fun PulseScreen(section: Section<PulsePost>, listState: LazyListState, onRefresh
                         }
                         post.image?.let { img ->
                             Spacer(Modifier.size(12.dp))
-                            AsyncImage(
-                                model = img,
-                                contentDescription = "صورة المنشور",
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
+                            // معاينة واضحة: لمسة واحدة تفتح العارض بملء الشاشة
+                            Box(
+                                Modifier
                                     .fillMaxWidth()
-                                    .heightIn(max = 320.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(16.dp))
                                     .background(NColors.Background)
                                     .clickable { zoomImage = img }
-                            )
+                            ) {
+                                AsyncImage(
+                                    model = img,
+                                    contentDescription = "صورة المنشور",
+                                    contentScale = ContentScale.FillWidth,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp, max = 420.dp)
+                                )
+                                Box(
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(10.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.Black.copy(alpha = 0.55f))
+                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    Text("اضغط لعرض الصورة", color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                         }
                         TextButton(
                             onClick = { shareText(context, Config.pulsePostUrl(post.number)) },
@@ -139,24 +159,11 @@ fun PulseScreen(section: Section<PulsePost>, listState: LazyListState, onRefresh
     }
 
     zoomImage?.let { img ->
-        Dialog(
-            onDismissRequest = { zoomImage = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(
-                Modifier.fillMaxSize().background(NColors.Background.copy(alpha = 0.96f)).clickable { zoomImage = null },
-                contentAlignment = Alignment.Center
-            ) {
-                AsyncImage(
-                    model = img,
-                    contentDescription = "صورة مكبرة",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().padding(12.dp)
-                )
-                IconButton(onClick = { zoomImage = null }, modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
-                    Icon(painterResource(R.drawable.ic_close), "إغلاق", tint = NColors.Text)
-                }
-            }
-        }
+        ImageViewer(
+            url = img,
+            onDismiss = { zoomImage = null },
+            onDownload = { onDownloadImage(img) },
+            onShare = { shareText(context, img) }
+        )
     }
 }

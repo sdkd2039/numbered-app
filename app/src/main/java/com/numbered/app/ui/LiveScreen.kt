@@ -49,7 +49,7 @@ import com.sutstudio.numberedapp.player.PlayerUi
 
 @Composable
 fun LiveScreen(playerState: PlayerUi, player: PlayerConnection, listState: LazyListState) {
-    val context = LocalContext.current
+    val fullscreen = LocalFullscreen.current
     var radioIndex by rememberSaveable { mutableIntStateOf(0) }
     val station = Config.radios[radioIndex]
     val radioId = "radio:$radioIndex"
@@ -130,36 +130,15 @@ fun LiveScreen(playerState: PlayerUi, player: PlayerConnection, listState: LazyL
                     LiveBadge()
                 }
                 Spacer(Modifier.size(12.dp))
-                Box(
-                    Modifier
+                // البث يعمل داخل التطبيق نفسه
+                YouTubeLive(
+                    channel = ch,
+                    fullscreen = fullscreen,
+                    modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.Black)
-                        .clickable {
-                            // يفتح البث الحالي للقناة في يوتيوب (يتحدّث تلقائيًا لو تغيّر رابط البث)
-                            openUrl(context, "https://www.youtube.com/channel/${ch.channelId}/live")
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    AsyncImage(
-                        model = "https://i.ytimg.com/vi/${ch.videoId}/hqdefault_live.jpg",
-                        contentDescription = ch.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        Modifier.size(64.dp).clip(CircleShape).background(NColors.Red.copy(alpha = 0.92f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(painterResource(R.drawable.ic_play), "مشاهدة", tint = Color.White, modifier = Modifier.size(34.dp))
-                    }
-                }
-                Text(
-                    "يفتح البث في يوتيوب",
-                    color = NColors.Muted,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
                 )
             }
         }

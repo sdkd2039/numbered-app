@@ -236,10 +236,11 @@ object RemainingRepository {
         value: String
     ): Long? {
 
+        // نحذف «م» الختامية فقط (رمز الميلادي)، لا الحرف داخل «مارس» و«مايو»
         var dateText =
             value
                 .trim()
-                .replace("م", "")
+                .replace(Regex("\\s*م\\s*$"), "")
                 .trim()
 
         dateText =

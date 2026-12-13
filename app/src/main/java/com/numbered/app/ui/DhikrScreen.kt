@@ -26,11 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -122,6 +121,10 @@ private fun CategoryTabs(selected: String, onSelect: (String) -> Unit) {
     }
 }
 
+/**
+ * نفس ترتيب بطاقة الموقع: «ذكر x من y» مع الأسهم، ثم النص، ثم شريط التقدم،
+ * ثم العدد، ثم زر العداد، ثم المشاركة. التنقل بالسحب يمين ويسار مثل الآيفون.
+ */
 @Composable
 private fun DhikrPager(list: List<Dhikr>, counts: Map<String, Int>, counter: DhikrCounter, category: String) {
     val context = LocalContext.current
@@ -143,33 +146,46 @@ private fun DhikrPager(list: List<Dhikr>, counts: Map<String, Int>, counter: Dhi
         }
     }
 
-    val doneCount = list.count { (counts[it.id] ?: 0) >= it.target }
+    val current = list[pager.currentPage.coerceIn(0, list.size - 1)]
+    val currentCount = counts[current.id] ?: 0
 
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { scope.launch { pager.animateScrollToPage((pager.currentPage - 1).coerceAtLeast(0)) } },
-                enabled = pager.currentPage > 0
-            ) { Icon(painterResource(R.drawable.ic_chevron_right), "الذكر السابق", tint = NColors.Gold) }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("ذكر ${pager.currentPage + 1} من ${list.size}", color = NColors.Text, fontWeight = FontWeight.Bold)
-                Text("أتممت $doneCount من ${list.size}", color = NColors.Muted, style = MaterialTheme.typography.labelSmall)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(bottom = 12.dp)
+            .background(NColors.Surface, RoundedCornerShape(24.dp))
+            .border(
+                1.dp,
+                if (currentCount >= current.target) NColors.Green.copy(alpha = 0.6f) else NColors.Border,
+                RoundedCornerShape(24.dp)
+            )
+            .padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            NavArrow(R.drawable.ic_chevron_right, "الذكر السابق", enabled = pager.currentPage > 0) {
+                scope.launch { pager.animateScrollToPage(pager.currentPage - 1) }
             }
-            IconButton(
-                onClick = { scope.launch { pager.animateScrollToPage((pager.currentPage + 1).coerceAtMost(list.size - 1)) } },
-                enabled = pager.currentPage < list.size - 1
-            ) { Icon(painterResource(R.drawable.ic_chevron_left), "الذكر التالي", tint = NColors.Gold) }
+            Text(
+                "ذكر ${pager.currentPage + 1} من ${list.size}",
+                color = NColors.Muted,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f)
+            )
+            NavArrow(R.drawable.ic_chevron_left, "الذكر التالي", enabled = pager.currentPage < list.size - 1) {
+                scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+            }
         }
 
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxWidth().weight(1f),
-            pageSpacing = 12.dp,
             key = { "$it-${list[it].id}" }
         ) { page ->
             val d = list[page]
             val count = counts[d.id] ?: 0
-            DhikrCard(
+            DhikrPage(
                 dhikr = d,
                 count = count,
                 onCount = {
@@ -180,37 +196,66 @@ private fun DhikrPager(list: List<Dhikr>, counts: Map<String, Int>, counter: Dhi
                     } else {
                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     }
-                },
-                onReset = { counter.reset(d.id) },
-                onShare = {
-                    shareText(
-                        context,
-                        "أذكار $category\n\n${d.text}\n\nعدد التكرار: ${d.target}\n\n🔗 ${Config.SITE_URL}"
-                    )
                 }
             )
+        }
+
+        HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = NColors.Border)
+        Row(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionChip(R.drawable.ic_share, "مشاركة", Modifier.weight(1f)) {
+                shareText(
+                    context,
+                    "أذكار $category\n\n${current.text}\n\nعدد التكرار: ${current.target}\n\n🔗 ${Config.SITE_URL}"
+                )
+            }
+            ActionChip(R.drawable.ic_refresh, "إعادة العد", Modifier.weight(1f), enabled = currentCount > 0) {
+                counter.reset(current.id)
+            }
         }
     }
 }
 
 @Composable
-private fun DhikrCard(
-    dhikr: Dhikr,
-    count: Int,
-    onCount: () -> Unit,
-    onReset: () -> Unit,
-    onShare: () -> Unit
-) {
+private fun NavArrow(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(NColors.SurfaceHigh)
+            .border(1.dp, NColors.Border, RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painterResource(icon), label, tint = if (enabled) NColors.Gold else NColors.Muted.copy(alpha = 0.4f))
+    }
+}
+
+@Composable
+private fun ActionChip(icon: Int, label: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(NColors.Gold.copy(alpha = 0.08f))
+            .border(1.dp, NColors.Gold.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 11.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        val tint = if (enabled) NColors.Gold else NColors.Muted.copy(alpha = 0.5f)
+        Icon(painterResource(icon), null, Modifier.size(16.dp), tint = tint)
+        Spacer(Modifier.size(6.dp))
+        Text(label, color = tint, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DhikrPage(dhikr: Dhikr, count: Int, onCount: () -> Unit) {
     val done = count >= dhikr.target
     val progress by animateFloatAsState((count.toFloat() / dhikr.target).coerceIn(0f, 1f), label = "progress")
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .padding(bottom = 12.dp)
-            .background(NColors.Surface, RoundedCornerShape(24.dp))
-            .border(1.dp, if (done) NColors.Green.copy(alpha = 0.6f) else NColors.Border, RoundedCornerShape(24.dp))
-            .padding(18.dp),
+        Modifier.fillMaxSize().padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // النص الطويل يتمرر داخل البطاقة، والعداد يبقى ظاهرًا دائمًا
@@ -224,7 +269,6 @@ private fun DhikrCard(
                 modifier = Modifier.padding(vertical = 8.dp)
             )
         }
-
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
@@ -241,21 +285,7 @@ private fun DhikrCard(
         )
         Spacer(Modifier.height(10.dp))
         CounterButton(done = done, onClick = onCount)
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onShare) {
-                Icon(painterResource(R.drawable.ic_share), null, Modifier.size(16.dp), tint = NColors.Muted)
-                Spacer(Modifier.size(6.dp))
-                Text("مشاركة", color = NColors.Muted)
-            }
-            if (count > 0) {
-                TextButton(onClick = onReset) {
-                    Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(16.dp), tint = NColors.Muted)
-                    Spacer(Modifier.size(6.dp))
-                    Text("إعادة العد", color = NColors.Muted)
-                }
-            }
-        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
