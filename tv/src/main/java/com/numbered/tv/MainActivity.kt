@@ -40,10 +40,12 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String?) {
                 super.onPageFinished(view, url)
+                view.requestFocus()
                 applyHomeChannelDestination()
             }
         }
         webView.webChromeClient = WebChromeClient()
+        webView.requestFocus()
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
@@ -121,12 +123,24 @@ class MainActivity : Activity() {
         super.onSaveInstanceState(outState)
     }
 
+    /**
+     * زر الرجوع في الريموت تتعامل معه الصفحة أولًا (numberedTvBack):
+     * من المحتوى إلى القائمة، ثم إلى «تلاوات»، ثم ضغطتان متتاليتان للخروج.
+     */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
+        if (!::webView.isInitialized) {
+            @Suppress("DEPRECATION")
             super.onBackPressed()
+            return
+        }
+        val script = "(function(){try{return window.numberedTvBack?window.numberedTvBack():'none';}catch(e){return 'none';}})()"
+        webView.evaluateJavascript(script) { result ->
+            when (result?.trim('"')) {
+                "handled" -> Unit
+                "exit" -> finish()
+                else -> if (webView.canGoBack()) webView.goBack() else finish()
+            }
         }
     }
 
