@@ -14,38 +14,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 
-private val IconWhite = Color(0xFFF8FAFC)
-
 /**
- * أيقونة «بث مباشر» المتحركة (نفس شكل أيقونة الموقع):
- * القوس الخارجي يدور ببطء، والنقطة الحمراء تنبض وتخرج منها موجات هادئة مثل إشارة البث.
+ * أيقونة «بث مباشر» المتحركة: نقطة حمراء في الوسط وموجات بث على الجانبين ((( ● ))).
+ * الموجات تضيء بهدوء من الداخل للخارج، والنقطة تنبض ببطء، مثل إشارة البث.
  */
 @Composable
 fun AnimatedLiveIcon(size: Dp, modifier: Modifier = Modifier) {
     val t = rememberInfiniteTransition(label = "live")
-    // دورة كاملة للقوس كل 9 ثواني
-    val rotation by t.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(9_000, easing = LinearEasing)),
-        label = "rotation"
-    )
-    // موجتان متتاليتان، كل موجة 2.8 ثانية
-    val wave by t.animateFloat(
+    // دورة الموجات: 2.6 ثانية
+    val phase by t.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2_800, easing = LinearEasing)),
-        label = "wave"
+        animationSpec = infiniteRepeatable(tween(2_600, easing = LinearEasing)),
+        label = "phase"
     )
     val beat by t.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 1.1f,
-        animationSpec = infiniteRepeatable(tween(1_400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        initialValue = 0.92f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(1_300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "beat"
     )
 
@@ -53,33 +43,27 @@ fun AnimatedLiveIcon(size: Dp, modifier: Modifier = Modifier) {
         val u = this.size.minDimension / 24f
         val c = Offset(this.size.width / 2f, this.size.height / 2f)
 
-        // موجات البث تخرج من النقطة الحمراء وتتلاشى
-        for (k in 0..1) {
-            val p = (wave + k * 0.5f) % 1f
-            drawCircle(
-                color = NColors.Red.copy(alpha = (1f - p) * 0.45f),
-                radius = 3f * u + p * 8.5f * u,
-                center = c,
-                style = Stroke(width = 1.1f * u)
-            )
+        // ثلاث موجات على كل جانب؛ كل موجة تضيء بعد التي قبلها
+        val radii = floatArrayOf(5.2f, 7.6f, 10.0f)
+        for (k in radii.indices) {
+            var d = phase - k * 0.22f
+            if (d < 0f) d += 1f
+            val glow = (1f - d * 3.2f).coerceIn(0f, 1f)
+            val alpha = 0.28f + 0.72f * glow
+            val r = (radii[k] + glow * 0.4f) * u
+            val stroke = Stroke(width = 1.9f * u, cap = StrokeCap.Round)
+            val topLeft = Offset(c.x - r, c.y - r)
+            val arcSize = Size(r * 2f, r * 2f)
+            val sweep = 64f - k * 6f
+            // اليمين
+            drawArc(NColors.Red.copy(alpha = alpha), -sweep / 2f, sweep, false, topLeft, arcSize, style = stroke)
+            // اليسار
+            drawArc(NColors.Red.copy(alpha = alpha), 180f - sweep / 2f, sweep, false, topLeft, arcSize, style = stroke)
         }
 
-        // الدائرة الداخلية
-        drawCircle(color = IconWhite, radius = 7f * u, center = c, style = Stroke(width = 2f * u))
-
-        // القوس الخارجي يدور ببطء
-        drawArc(
-            color = IconWhite,
-            startAngle = rotation,
-            sweepAngle = 270f,
-            useCenter = false,
-            topLeft = Offset(c.x - 10f * u, c.y - 10f * u),
-            size = Size(20f * u, 20f * u),
-            style = Stroke(width = 2f * u, cap = StrokeCap.Round)
-        )
-
-        // النقطة الحمراء تنبض
-        drawCircle(color = NColors.Red, radius = 3f * u * beat, center = c)
+        // هالة خفيفة ثم النقطة الحمراء
+        drawCircle(NColors.Red.copy(alpha = 0.18f), radius = 4.4f * u * beat, center = c)
+        drawCircle(NColors.Red, radius = 3f * u * beat, center = c)
     }
 }
 

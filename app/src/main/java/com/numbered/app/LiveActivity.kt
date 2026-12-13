@@ -137,7 +137,7 @@ class LiveActivity : ComponentActivity() {
         }
     }
 
-    /** الشريط العلوي (إغلاق + شعار + اسم القناة) والسفلي (فتح في يوتيوب). */
+    /** الشريط العلوي (إغلاق + شعار + اسم القناة) والهامش السفلي. */
     private fun composeBar(top: Boolean, channel: LiveChannel) = ComposeView(this).apply {
         setContent {
             NumberedTheme {
@@ -168,22 +168,8 @@ class LiveActivity : ComponentActivity() {
                         }
                     }
                 } else {
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-                        Text(
-                            "فتح في يوتيوب",
-                            color = NColors.Muted,
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier
-                                .padding(vertical = 10.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    val url = if (channel.videoId.isNotBlank()) "https://www.youtube.com/watch?v=${channel.videoId}"
-                                    else channel.pageUrl ?: "https://www.youtube.com/channel/${channel.channelId}/live"
-                                    openUrl(this@LiveActivity, url)
-                                }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
+                    // هامش سفلي فقط (بدون روابط تخرج من التطبيق)
+                    Spacer(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp))
                 }
             }
         }

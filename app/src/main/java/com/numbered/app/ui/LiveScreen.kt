@@ -244,12 +244,6 @@ private fun ChannelCard(ch: LiveChannel, onWatch: () -> Unit) {
             ) {
                 Icon(painterResource(R.drawable.ic_play), "مشاهدة البث", tint = NColors.Background, modifier = Modifier.size(36.dp))
             }
-            Text(
-                "مشاهدة البث",
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
-            )
         }
     }
 }
