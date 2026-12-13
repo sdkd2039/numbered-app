@@ -31,9 +31,12 @@ class FullscreenController(private val activity: Activity) {
 
     val isActive: Boolean get() = videoFullscreen || customView != null
 
+    /** شكل الفيديو الحالي (العرض ÷ الطول)، يحدده مشغّل التلاوات. */
+    var videoAspect: Float = 16f / 9f
+
     fun toggleVideo() {
         videoFullscreen = !videoFullscreen
-        applySystemUi(videoFullscreen)
+        applySystemUi(videoFullscreen, portrait = videoFullscreen && videoAspect in 0.01f..0.99f)
     }
 
     fun showCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
@@ -57,7 +60,7 @@ class FullscreenController(private val activity: Activity) {
         customView = null
         customCallback?.onCustomViewHidden()
         customCallback = null
-        applySystemUi(videoFullscreen)
+        applySystemUi(videoFullscreen, portrait = videoFullscreen && videoAspect in 0.01f..0.99f)
     }
 
     /** زر الرجوع: يخرج من ملء الشاشة أولًا. */
@@ -73,11 +76,13 @@ class FullscreenController(private val activity: Activity) {
         return false
     }
 
-    private fun applySystemUi(fullscreen: Boolean) {
+    private fun applySystemUi(fullscreen: Boolean, portrait: Boolean = false) {
         val window = activity.window
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         if (fullscreen) {
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            activity.requestedOrientation =
+                if (portrait) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -2,7 +2,11 @@ package com.sutstudio.numberedapp.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import com.sutstudio.numberedapp.R
+import java.io.ByteArrayOutputStream
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -59,6 +63,24 @@ class PlayerConnection(context: Context) {
     private var pending: (() -> Unit)? = null
     private var ticker: Job? = null
     private val liveIds = HashSet<String>()
+
+    /**
+     * شعار معدودات (أيقونة التطبيق) يظهر في إشعار التشغيل وشاشة القفل.
+     * نصغّره إلى 512 بكسل حتى لا يثقل الإرسال للخدمة.
+     */
+    private val appArtwork: ByteArray? by lazy {
+        try {
+            val src = BitmapFactory.decodeResource(appContext.resources, R.mipmap.ic_launcher) ?: return@lazy null
+            val size = 512
+            val scaled = if (src.width > size) Bitmap.createScaledBitmap(src, size, size * src.height / src.width, true) else src
+            ByteArrayOutputStream().use { out ->
+                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
+                out.toByteArray()
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
 
     /** المشغّل نفسه، تربطه شاشة الفيديو (PlayerView) لعرض التلاوة المرئية. */
     private val _player = MutableStateFlow<Player?>(null)
@@ -125,7 +147,13 @@ class PlayerConnection(context: Context) {
             val metadata = MediaMetadata.Builder()
                 .setTitle(item.title)
                 .setArtist(item.subtitle)
-                .apply { item.artworkUrl?.let { setArtworkUri(Uri.parse(it)) } }
+                .setAlbumTitle("معدودات")
+                .apply {
+                    // الإذاعات بشعارها، والتلاوات بشعار معدودات
+                    val art = item.artworkUrl
+                    if (art != null) setArtworkUri(Uri.parse(art))
+                    else appArtwork?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
+                }
                 .build()
             val media = MediaItem.Builder()
                 .setMediaId(item.id)

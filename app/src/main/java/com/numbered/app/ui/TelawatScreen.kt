@@ -72,12 +72,13 @@ fun TelawatScreen(
     var query by rememberSaveable { mutableStateOf("") }
     val mediaPlayer by player.player.collectAsStateWithLifecycle()
     // نتذكر شكل كل فيديو بعد تشغيله (طولي 9:16 أو عرضي 16:9…)
+    val fullscreen = LocalFullscreen.current
     val aspects = remember { mutableStateMapOf<String, Float>() }
     LaunchedEffect(playerState.mediaId, playerState.videoAspect) {
         val id = playerState.mediaId
         if (id != null && playerState.videoAspect > 0f) aspects[id] = playerState.videoAspect
+        if (playerState.videoAspect > 0f) fullscreen.videoAspect = playerState.videoAspect
     }
-    val fullscreen = LocalFullscreen.current
     val q = normalizeArabic(query)
     val shown = if (q.isEmpty()) section.items else section.items.filter {
         normalizeArabic(it.title).contains(q) || normalizeArabic(it.reader).contains(q)
