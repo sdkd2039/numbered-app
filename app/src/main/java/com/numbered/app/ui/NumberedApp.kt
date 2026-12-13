@@ -228,12 +228,16 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
         ) { i, highlighted ->
             val t = Tab.entries[i]
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                    painter = painterResource(t.icon()),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(30.dp)
-                )
+                if (t == Tab.Live) {
+                    AnimatedLiveIcon(30.dp)
+                } else {
+                    Image(
+                        painter = painterResource(t.icon()),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     t.title,

@@ -66,8 +66,8 @@ fun LiveWatch(channel: LiveChannel, fullscreen: FullscreenController, onClose: (
                     overflow = TextOverflow.Ellipsis
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(NColors.Red))
-                    Spacer(Modifier.width(6.dp))
+                    LiveDot(14.dp)
+                    Spacer(Modifier.width(4.dp))
                     Text("مباشر الآن", color = NColors.Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                 }
             }
