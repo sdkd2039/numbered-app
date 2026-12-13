@@ -306,10 +306,22 @@ class MainActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    /**
+     * زر الرجوع: الصفحة تتعامل معه أولًا (numberedAppBack) فتغلق النوافذ المفتوحة
+     * أو ترجع لقسم «تلاوات»، وإذا كنا في «تلاوات» يخرج التطبيق كالمعتاد.
+     */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (fullscreenView != null) { exitFullscreen(); return }
-        if (webView.canGoBack()) webView.goBack() else super.onBackPressed() }
+        val script = "(function(){try{return window.numberedAppBack?window.numberedAppBack():'none';}catch(e){return 'none';}})()"
+        webView.evaluateJavascript(script) { result ->
+            when (result?.trim('"')) {
+                "handled" -> Unit
+                "exit" -> finish()
+                else -> if (webView.canGoBack()) webView.goBack() else finish()
+            }
+        }
+    }
 
     override fun onDestroy() {
         webView.stopLoading(); webView.destroy(); super.onDestroy()
