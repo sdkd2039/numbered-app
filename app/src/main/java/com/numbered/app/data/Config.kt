@@ -18,6 +18,9 @@ object Config {
     const val SHEET_TELAWAT = "التلاوات"
     const val SHEET_DHIKR = "الأذكار"
 
+    /** اختياري: شيت «البث» لتثبيت رابط بث معيّن يدويًا (العمود A اسم القناة، العمود B رابط أو رقم الفيديو). */
+    const val SHEET_LIVE = "البث"
+
     fun sheetUrl(sheet: String): String =
         "https://docs.google.com/spreadsheets/d/$SPREADSHEET_ID/gviz/tq?tqx=out:json&sheet=" +
             URLEncoder.encode(sheet, "UTF-8")

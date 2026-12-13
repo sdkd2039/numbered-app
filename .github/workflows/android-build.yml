@@ -23,6 +23,9 @@ jobs:
       - name: Site assets (logos, intro, font)
         run: bash scripts/fetch-site-assets.sh
 
+      - name: Splash GIF length
+        run: python3 scripts/gif-duration.py app/src/main/res/raw/splash_intro.gif
+
       - name: Launcher icon
         run: |
           ICON_URL="https://raw.githubusercontent.com/sdkd2039/Numbered/refs/heads/main/T401783946968724.png"

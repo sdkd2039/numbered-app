@@ -59,46 +59,25 @@ fun VideoSurface(
 
 /**
  * بث يوتيوب المباشر داخل التطبيق (بدون الانتقال ليوتيوب).
- * يبدأ برقم البث الحالي، وإذا انتهى ذاك البث ينتقل تلقائيًا لبث القناة المباشر.
+ * نفتح صفحة مشغّل يوتيوب مباشرة مع ذكر موقع معدودات كمصدر (Referer)،
+ * لأن يوتيوب يرفض التشغيل داخل التطبيقات بدونه (شاشة سوداء أو خطأ 153).
+ * رقم البث يأتي تلقائيًا من LiveResolver، وإذا لم يتوفر نستخدم بث القناة المباشر.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun YouTubeLive(channel: LiveChannel, fullscreen: FullscreenController, modifier: Modifier = Modifier) {
-    val origin = Config.SITE_URL.trimEnd('/')
-    val html = """
-        <!doctype html><html><head>
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}
-        #p{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
-        </head><body><div id="p"></div>
-        <script>
-          var fell = false;
-          function fallback() {
-            if (fell) return; fell = true;
-            var f = document.createElement('iframe');
-            f.id = 'p';
-            f.src = 'https://www.youtube.com/embed/live_stream?channel=${channel.channelId}&playsinline=1&rel=0';
-            f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-            f.setAttribute('allowfullscreen', '');
-            var old = document.getElementById('p');
-            old.parentNode.replaceChild(f, old);
-          }
-          function onYouTubeIframeAPIReady() {
-            new YT.Player('p', {
-              width: '100%', height: '100%', videoId: '${channel.videoId}',
-              playerVars: { playsinline: 1, rel: 0, autoplay: 0, origin: '$origin' },
-              events: {
-                onError: fallback,
-                onStateChange: function (e) { if (e.data === 0) fallback(); }
-              }
-            });
-          }
-          var s = document.createElement('script');
-          s.src = 'https://www.youtube.com/iframe_api';
-          s.onerror = fallback;
-          document.head.appendChild(s);
-        </script></body></html>
-    """.trimIndent()
+fun YouTubeLive(
+    channel: LiveChannel,
+    videoId: String?,
+    fullscreen: FullscreenController,
+    modifier: Modifier = Modifier
+) {
+    val params = "playsinline=1&rel=0&modestbranding=1&autoplay=0"
+    val url = if (videoId != null) {
+        "https://www.youtube.com/embed/$videoId?$params"
+    } else {
+        "https://www.youtube.com/embed/live_stream?channel=${channel.channelId}&$params"
+    }
+    val headers = mapOf("Referer" to Config.SITE_URL)
 
     AndroidView(
         modifier = modifier,
@@ -110,12 +89,17 @@ fun YouTubeLive(channel: LiveChannel, fullscreen: FullscreenController, modifier
                 settings.mediaPlaybackRequiresUserGesture = false
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
+                // يوتيوب يتعامل مع المتصفح العادي أفضل من علامة WebView
+                settings.userAgentString = settings.userAgentString.replace("; wv", "")
+                CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webViewClient = object : WebViewClient() {
-                    // الضغط على شعار يوتيوب أو العنوان يفتح يوتيوب خارج التطبيق بدل تغيير المشغّل
+                    // يبقى المشغّل داخل التطبيق؛ أي رابط آخر (مثل عنوان الفيديو) يفتح في يوتيوب
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                         if (!request.isForMainFrame) return false
-                        openUrl(view.context, request.url.toString())
+                        val target = request.url.toString()
+                        if (target.contains("youtube.com/embed/") || target.contains("consent.youtube.com")) return false
+                        openUrl(view.context, target)
                         return true
                     }
                 }
@@ -128,12 +112,11 @@ fun YouTubeLive(channel: LiveChannel, fullscreen: FullscreenController, modifier
                         fullscreen.hideCustomView()
                     }
                 }
-                loadDataWithBaseURL(Config.SITE_URL, html, "text/html", "UTF-8", null)
+                loadUrl(url, headers)
             }
         },
         onRelease = { web ->
             web.stopLoading()
-            web.loadUrl("about:blank")
             web.destroy()
         }
     )

@@ -208,9 +208,6 @@ private fun DhikrPager(list: List<Dhikr>, counts: Map<String, Int>, counter: Dhi
                     "أذكار $category\n\n${current.text}\n\nعدد التكرار: ${current.target}\n\n🔗 ${Config.SITE_URL}"
                 )
             }
-            ActionChip(R.drawable.ic_refresh, "إعادة العد", Modifier.weight(1f), enabled = currentCount > 0) {
-                counter.reset(current.id)
-            }
         }
     }
 }

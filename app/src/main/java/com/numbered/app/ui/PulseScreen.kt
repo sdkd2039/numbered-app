@@ -131,16 +131,6 @@ fun PulseScreen(
                                     contentScale = ContentScale.FillWidth,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp, max = 420.dp)
                                 )
-                                Box(
-                                    Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(10.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(Color.Black.copy(alpha = 0.55f))
-                                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    Text("اضغط لعرض الصورة", color = Color.White, style = MaterialTheme.typography.labelSmall)
-                                }
                             }
                         }
                         TextButton(

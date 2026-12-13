@@ -48,7 +48,12 @@ import com.sutstudio.numberedapp.player.PlayerConnection
 import com.sutstudio.numberedapp.player.PlayerUi
 
 @Composable
-fun LiveScreen(playerState: PlayerUi, player: PlayerConnection, listState: LazyListState) {
+fun LiveScreen(
+    playerState: PlayerUi,
+    player: PlayerConnection,
+    listState: LazyListState,
+    liveVideos: Map<String, String>
+) {
     val fullscreen = LocalFullscreen.current
     var radioIndex by rememberSaveable { mutableIntStateOf(0) }
     val station = Config.radios[radioIndex]
@@ -131,8 +136,12 @@ fun LiveScreen(playerState: PlayerUi, player: PlayerConnection, listState: LazyL
                 }
                 Spacer(Modifier.size(12.dp))
                 // البث يعمل داخل التطبيق نفسه
+                // عند تغيّر رقم البث يُعاد تحميل المشغّل تلقائيًا
+                val videoId = liveVideos[ch.channelId]
+                androidx.compose.runtime.key(videoId) {
                 YouTubeLive(
                     channel = ch,
+                    videoId = videoId,
                     fullscreen = fullscreen,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -140,6 +149,7 @@ fun LiveScreen(playerState: PlayerUi, player: PlayerConnection, listState: LazyL
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.Black)
                 )
+                }
             }
         }
         item { BottomSpacer() }

@@ -32,7 +32,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +71,12 @@ fun TelawatScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val mediaPlayer by player.player.collectAsStateWithLifecycle()
+    // نتذكر شكل كل فيديو بعد تشغيله (طولي 9:16 أو عرضي 16:9…)
+    val aspects = remember { mutableStateMapOf<String, Float>() }
+    LaunchedEffect(playerState.mediaId, playerState.videoAspect) {
+        val id = playerState.mediaId
+        if (id != null && playerState.videoAspect > 0f) aspects[id] = playerState.videoAspect
+    }
     val fullscreen = LocalFullscreen.current
     val q = normalizeArabic(query)
     val shown = if (q.isEmpty()) section.items else section.items.filter {
@@ -121,6 +130,7 @@ fun TelawatScreen(
                         telawa = t,
                         playerState = playerState,
                         player = mediaPlayer,
+                        aspect = aspects[t.id] ?: (16f / 9f),
                         fullscreen = fullscreen,
                         onPlay = {
                             player.playOrToggle(PlayItem(t.id, t.title, t.reader, t.url, isLive = false))
@@ -139,6 +149,7 @@ private fun TelawaCard(
     telawa: Telawa,
     playerState: PlayerUi,
     player: Player?,
+    aspect: Float,
     fullscreen: FullscreenController,
     onPlay: () -> Unit,
     onDownload: () -> Unit
@@ -146,10 +157,12 @@ private fun TelawaCard(
     val isCurrent = playerState.mediaId == telawa.id
     NCard(highlighted = isCurrent) {
         // التلاوة المرئية: الفيديو نفسه داخل البطاقة، مثل الموقع
+        // إطار الفيديو يأخذ شكل الفيديو نفسه: طولي للطولي وعرضي للعرضي
+        val frameAspect by animateFloatAsState(aspect.coerceIn(9f / 16f, 2.4f), label = "aspect")
         Box(
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 9f)
+                .aspectRatio(frameAspect)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color.Black),
             contentAlignment = Alignment.Center

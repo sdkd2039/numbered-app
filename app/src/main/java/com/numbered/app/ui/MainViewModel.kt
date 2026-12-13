@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sutstudio.numberedapp.BuildConfig
 import com.sutstudio.numberedapp.data.AppUpdate
+import com.sutstudio.numberedapp.data.Config
+import com.sutstudio.numberedapp.data.LiveResolver
 import com.sutstudio.numberedapp.data.ContentRepository
 import com.sutstudio.numberedapp.data.Dhikr
 import com.sutstudio.numberedapp.data.DhikrCounter
@@ -33,6 +35,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = ContentRepository(app)
     private val updates = UpdateChecker(app)
+    private val liveResolver = LiveResolver(app)
     val counter = DhikrCounter(app)
     val player = PlayerConnection(app)
 
@@ -51,6 +54,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _occasions = MutableStateFlow<List<Occasion>>(emptyList())
     val occasions: StateFlow<List<Occasion>> = _occasions.asStateFlow()
 
+    /** رقم البث الحالي لكل قناة (يتحدّث تلقائيًا). */
+    private val _liveVideos = MutableStateFlow(
+        Config.channels.associate { it.channelId to liveResolver.lastKnown(it) }
+    )
+    val liveVideos: StateFlow<Map<String, String>> = _liveVideos.asStateFlow()
+    private var lastLiveCheck = 0L
+
     private val _update = MutableStateFlow<AppUpdate?>(null)
     val update: StateFlow<AppUpdate?> = _update.asStateFlow()
 
@@ -66,6 +76,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshPulse()
         viewModelScope.launch { _update.value = updates.check(BuildConfig.VERSION_CODE) }
         scheduleMidnightReset()
+        viewModelScope.launch {
+            while (true) {
+                refreshLive()
+                delay(15 * 60_000L)
+            }
+        }
+    }
+
+    private suspend fun refreshLive() {
+        lastLiveCheck = System.currentTimeMillis()
+        val fresh = liveResolver.resolveAll(Config.channels)
+        if (fresh != _liveVideos.value) _liveVideos.value = fresh
     }
 
     /** تصفير عدّادات الأذكار عند الساعة 12 ص (بداية يوم جديد) حتى لو كان التطبيق مفتوحًا. */
@@ -87,10 +109,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** عند السحب بين الأقسام. */
     fun setTab(t: Tab) {
         _tab.value = t
+        // عند فتح قسم البث: تحقق سريع إن تغيّر البث (مرة كل دقيقتين كحد أقصى)
+        if (t == Tab.Live && System.currentTimeMillis() - lastLiveCheck > 2 * 60_000L) {
+            viewModelScope.launch { refreshLive() }
+        }
     }
 
     fun selectTab(t: Tab) {
-        if (_tab.value == t) _scrollToTop.value++ else _tab.value = t
+        if (_tab.value == t) _scrollToTop.value++ else setTab(t)
     }
 
     fun onResume() {

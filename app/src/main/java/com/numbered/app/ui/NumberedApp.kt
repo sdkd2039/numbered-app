@@ -96,6 +96,7 @@ fun NumberedApp(
     val playerState by vm.player.state.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val scrollToTop by vm.scrollToTop.collectAsStateWithLifecycle()
+    val liveVideos by vm.liveVideos.collectAsStateWithLifecycle()
 
     // لكل قسم موضع تمرير خاص به
     val lists: Map<Tab, LazyListState> = Tab.entries.associateWith { rememberLazyListState() }
@@ -152,7 +153,7 @@ fun NumberedApp(
                 Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
                 Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
                 Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse, onDownloadImage)
-                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t))
+                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), liveVideos)
             }
         }
     }
@@ -260,8 +261,8 @@ private fun MiniPlayer(state: PlayerUi, player: PlayerConnection) {
                 )
             }
             if (!state.isLive) {
-                IconButton(onClick = { player.seekBy(-10_000) }) {
-                    Icon(painterResource(R.drawable.ic_forward), "رجوع 10 ثواني", tint = NColors.Muted)
+                IconButton(onClick = { player.seekBy(10_000) }) {
+                    Icon(painterResource(R.drawable.ic_forward), "تقديم 10 ثواني", tint = NColors.Muted)
                 }
             }
             IconButton(onClick = player::toggle) {

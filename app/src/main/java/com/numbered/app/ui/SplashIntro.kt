@@ -23,14 +23,34 @@ import coil.compose.AsyncImage
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import com.sutstudio.numberedapp.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
-/** مدة المقدمة نفسها في الموقع (15 ثانية). */
-private const val INTRO_MS = 15_000L
+/** المقدمة بين 5 و10 ثواني حسب طول حركة الشعار. */
+private const val MIN_INTRO_MS = 5_000L
+private const val MAX_INTRO_MS = 10_000L
+
+/** يحسب مدة الـ GIF من تأخير إطاراته (كتل Graphic Control Extension). */
+private fun gifDurationMs(bytes: ByteArray): Long {
+    var total = 0L
+    var i = 0
+    while (i + 5 < bytes.size) {
+        if (bytes[i] == 0x21.toByte() && bytes[i + 1] == 0xF9.toByte() && bytes[i + 2] == 0x04.toByte()) {
+            val delay = (bytes[i + 4].toInt() and 0xFF) or ((bytes[i + 5].toInt() and 0xFF) shl 8)
+            // المتصفحات تعامل التأخير الأقل من 2 كـ 10 (أي 100 مللي ثانية)
+            total += (if (delay < 2) 10 else delay) * 10L
+            i += 6
+        } else {
+            i++
+        }
+    }
+    return total
+}
 
 /**
  * مقدمة التطبيق: نفس شعار معدودات المتحرك في مقدمة الموقع (نسخة الجوال)، بملء الشاشة.
- * تختفي تدريجيًا بعد 15 ثانية مثل الموقع، ويمكن تخطيها بلمسة.
+ * تظهر بقدر حركة الشعار (بين 5 و10 ثواني)، ويمكن تخطيها بلمسة.
  */
 @Composable
 fun SplashIntro(onDone: () -> Unit) {
@@ -50,7 +70,12 @@ fun SplashIntro(onDone: () -> Unit) {
         finishedListener = { if (!visible) onDone() }
     )
     LaunchedEffect(Unit) {
-        delay(INTRO_MS - 300)
+        val gifMs = withContext(Dispatchers.IO) {
+            runCatching {
+                context.resources.openRawResource(R.raw.splash_intro).use { gifDurationMs(it.readBytes()) }
+            }.getOrDefault(0L)
+        }
+        delay(gifMs.coerceIn(MIN_INTRO_MS, MAX_INTRO_MS) - 300)
         visible = false
     }
     Box(

@@ -12,13 +12,14 @@ import java.net.URL
 object Http {
 
     @Throws(IOException::class)
-    fun get(url: String): String {
+    fun get(url: String, headers: Map<String, String> = emptyMap()): String {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 20_000
         conn.instanceFollowRedirects = true
         conn.useCaches = false
         conn.setRequestProperty("User-Agent", "NumberedApp-Android")
+        headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }
         try {
             val code = conn.responseCode
             if (code !in 200..299) throw IOException("HTTP $code")

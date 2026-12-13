@@ -42,6 +42,8 @@ data class PlayerUi(
     val isLive: Boolean = false,
     val positionMs: Long = 0,
     val durationMs: Long = 0,
+    /** عرض الفيديو ÷ طوله (0 = غير معروف بعد). */
+    val videoAspect: Float = 0f,
     val error: String? = null
 ) {
     val hasMedia: Boolean get() = mediaId != null
@@ -176,6 +178,9 @@ class PlayerConnection(context: Context) {
             isLive = id != null && (id in liveIds || c.isCurrentMediaItemLive),
             positionMs = c.currentPosition.coerceAtLeast(0),
             durationMs = c.duration.takeIf { it > 0 } ?: 0,
+            videoAspect = c.videoSize.let { v ->
+                if (v.width > 0 && v.height > 0) v.width * v.pixelWidthHeightRatio / v.height else 0f
+            },
             error = if (id == null) null else _state.value.error
         )
         if (c.isPlaying) startTicker() else ticker?.cancel()
