@@ -3,7 +3,7 @@ name: Android build check
 
 on:
   push:
-    branches: [native-app]
+    branches: [main, native-app]
   workflow_dispatch:
 
 jobs:
