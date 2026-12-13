@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -97,6 +98,7 @@ fun NumberedApp(
     val update by vm.update.collectAsStateWithLifecycle()
     val scrollToTop by vm.scrollToTop.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
+    val watching by vm.watching.collectAsStateWithLifecycle()
 
     // لكل قسم موضع تمرير خاص به
     val lists: Map<Tab, LazyListState> = Tab.entries.associateWith { rememberLazyListState() }
@@ -120,6 +122,8 @@ fun NumberedApp(
 
     // زر الرجوع: من أي قسم إلى «تلاوات» أولًا، ثم الخروج
     BackHandler(enabled = tab != Tab.Telawat) { vm.selectTab(Tab.Telawat) }
+    // مشغّل البث المفتوح يُغلق قبل تغيير القسم
+    BackHandler(enabled = watching != null) { vm.closeWatch() }
     // ملء الشاشة يُغلق أولًا (مسجّل بعد السابق فله الأولوية)
     BackHandler(enabled = fullscreen.isActive) { fullscreen.exit() }
 
@@ -153,9 +157,14 @@ fun NumberedApp(
                 Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
                 Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
                 Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse, onDownloadImage)
-                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), live)
+                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), live, vm::watch)
             }
         }
+    }
+
+    // مشغّل البث المباشر فوق الأقسام
+    watching?.let { ch ->
+        LiveWatch(channel = ch, fullscreen = fullscreen, onClose = vm::closeWatch)
     }
 
     // التلاوة المرئية بملء الشاشة (أفقي)
@@ -202,28 +211,38 @@ private fun Header(tab: Tab) {
     }
 }
 
+/**
+ * الشريط السفلي: لمسة تفتح القسم، أو ضغط مطوّل ثم سحب الإصبع بين الأقسام (مثل الآيفون).
+ */
 @Composable
 private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
-    NavigationBar(containerColor = NColors.Surface, tonalElevation = 0.dp) {
-        Tab.entries.forEach { t ->
-            NavigationBarItem(
-                selected = t == selected,
-                onClick = { onSelect(t) },
-                icon = {
-                    Image(
-                        painter = painterResource(t.icon()),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(30.dp)
-                    )
-                },
-                label = { Text(t.title, maxLines = 1, fontWeight = if (t == selected) FontWeight.Bold else null) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedTextColor = NColors.Gold,
-                    indicatorColor = NColors.Gold.copy(alpha = 0.16f),
-                    unselectedTextColor = NColors.Muted
+    Column(Modifier.fillMaxWidth().background(NColors.Surface)) {
+        HorizontalDivider(color = NColors.Border)
+        PressDragSelector(
+            count = Tab.entries.size,
+            selected = selected.ordinal,
+            onSelect = { onSelect(Tab.entries[it]) },
+            indicatorColor = NColors.Gold.copy(alpha = 0.14f),
+            activeIndicatorColor = NColors.Gold.copy(alpha = 0.28f),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().height(74.dp)
+        ) { i, highlighted ->
+            val t = Tab.entries[i]
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painter = painterResource(t.icon()),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(30.dp)
                 )
-            )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    t.title,
+                    maxLines = 1,
+                    color = if (highlighted) NColors.Gold else NColors.Muted,
+                    fontWeight = if (highlighted) FontWeight.Bold else null,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
         }
     }
 }

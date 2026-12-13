@@ -69,9 +69,10 @@ fun YouTubeLive(
     channel: LiveChannel,
     videoId: String?,
     fullscreen: FullscreenController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    autoplay: Boolean = false
 ) {
-    val params = "playsinline=1&rel=0&modestbranding=1&autoplay=0"
+    val params = "playsinline=1&rel=0&modestbranding=1&autoplay=${if (autoplay) 1 else 0}"
     val url = if (videoId != null) {
         "https://www.youtube.com/embed/$videoId?$params"
     } else {

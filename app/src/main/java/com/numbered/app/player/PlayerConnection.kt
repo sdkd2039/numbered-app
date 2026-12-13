@@ -187,6 +187,11 @@ class PlayerConnection(context: Context) {
         publish()
     }
 
+    /** إيقاف مؤقت (مثلًا عند فتح بث يوتيوب حتى لا يتداخل الصوت). */
+    fun pause() {
+        controller?.let { if (it.isPlaying) it.pause() }
+    }
+
     fun stop() = withController { c ->
         c.stop()
         c.clearMediaItems()

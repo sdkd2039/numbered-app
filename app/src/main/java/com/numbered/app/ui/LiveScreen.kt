@@ -1,6 +1,11 @@
 package com.sutstudio.numberedapp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.sutstudio.numberedapp.R
+import com.sutstudio.numberedapp.data.LiveChannel
 import com.sutstudio.numberedapp.data.LiveLineup
 import com.sutstudio.numberedapp.player.PlayItem
 import com.sutstudio.numberedapp.player.PlayerConnection
@@ -52,7 +58,8 @@ fun LiveScreen(
     playerState: PlayerUi,
     player: PlayerConnection,
     listState: LazyListState,
-    lineup: LiveLineup
+    lineup: LiveLineup,
+    onWatch: (LiveChannel) -> Unit
 ) {
     val fullscreen = LocalFullscreen.current
     val radios = lineup.radios
@@ -132,37 +139,7 @@ fun LiveScreen(
 
         if (lineup.channels.isNotEmpty()) item { SectionTitle("القنوات") }
         items(lineup.channels, key = { it.name + "|" + (it.pageUrl ?: it.videoId) }) { ch ->
-            NCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // صورة القناة من الورقة (إن وُجدت)
-                    if (ch.image != null) {
-                        AsyncImage(
-                            model = ch.image,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(NColors.SurfaceHigh)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                    }
-                    Text(ch.name, style = MaterialTheme.typography.titleMedium, color = NColors.Text, modifier = Modifier.weight(1f))
-                    LiveBadge()
-                }
-                Spacer(Modifier.size(12.dp))
-                // البث يعمل داخل التطبيق نفسه
-                // عند تغيّر رقم البث يُعاد تحميل المشغّل تلقائيًا
-                val videoId = ch.videoId.ifBlank { null }
-                androidx.compose.runtime.key(videoId) {
-                YouTubeLive(
-                    channel = ch,
-                    videoId = videoId,
-                    fullscreen = fullscreen,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color.Black)
-                )
-                }
-            }
+            ChannelCard(ch, onWatch = { onWatch(ch) })
         }
         item { BottomSpacer() }
     }
@@ -174,5 +151,94 @@ private fun LiveBadge() {
         Box(Modifier.size(8.dp).clip(CircleShape).background(NColors.Red))
         Spacer(Modifier.width(6.dp))
         Text("مباشر", color = NColors.Red, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** شعار القناة كاملًا داخل إطار دائري أنيق (بدون قص). */
+@Composable
+fun ChannelLogo(image: String?, size: Dp) {
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(NColors.Background)
+            .border(1.5.dp, NColors.Gold.copy(alpha = 0.55f), CircleShape)
+            .padding(size / 7),
+        contentAlignment = Alignment.Center
+    ) {
+        if (image != null) {
+            AsyncImage(
+                model = image,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(painterResource(R.drawable.ic_nav_live), null, tint = NColors.Gold)
+        }
+    }
+}
+
+/**
+ * بطاقة القناة: الشعار والاسم وحالة البث، وتحتها صورة البث الحالي.
+ * الضغط يفتح المشغّل بملء العرض.
+ */
+@Composable
+private fun ChannelCard(ch: LiveChannel, onWatch: () -> Unit) {
+    NCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ChannelLogo(ch.image, 52.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    ch.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = NColors.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(2.dp))
+                LiveBadge()
+            }
+        }
+        Spacer(Modifier.size(14.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(16.dp))
+                .background(NColors.Background)
+                .clickable(onClick = onWatch),
+            contentAlignment = Alignment.Center
+        ) {
+            if (ch.videoId.isNotBlank()) {
+                AsyncImage(
+                    model = "https://i.ytimg.com/vi/${ch.videoId}/hqdefault_live.jpg",
+                    contentDescription = ch.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                ChannelLogo(ch.image, 96.dp)
+            }
+            // تدرّج خفيف ليظهر زر التشغيل بوضوح
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
+            )
+            Box(
+                Modifier.size(66.dp).clip(CircleShape).background(NColors.Gold),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(painterResource(R.drawable.ic_play), "مشاهدة البث", tint = NColors.Background, modifier = Modifier.size(36.dp))
+            }
+            Text(
+                "مشاهدة البث",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
+            )
+        }
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sutstudio.numberedapp.BuildConfig
 import com.sutstudio.numberedapp.data.AppUpdate
+import com.sutstudio.numberedapp.data.LiveChannel
 import com.sutstudio.numberedapp.data.LiveLineup
 import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.LiveResolver
@@ -61,6 +62,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _live = MutableStateFlow(Config.defaultLineup)
     val live: StateFlow<LiveLineup> = _live.asStateFlow()
     private var lastLiveCheck = 0L
+
+    /** القناة المفتوحة في مشغّل البث (null = مغلق). */
+    private val _watching = MutableStateFlow<LiveChannel?>(null)
+    val watching: StateFlow<LiveChannel?> = _watching.asStateFlow()
+
+    fun watch(ch: LiveChannel) {
+        player.pause()
+        _watching.value = ch
+    }
+
+    fun closeWatch() {
+        _watching.value = null
+    }
 
     private val _update = MutableStateFlow<AppUpdate?>(null)
     val update: StateFlow<AppUpdate?> = _update.asStateFlow()

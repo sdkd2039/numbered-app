@@ -45,8 +45,12 @@ class LiveResolver(context: Context) {
         }
     }
 
+    /**
+     * لروابط «مباشر»: آخر رقم بث تأكدنا أنه من نفس القناة، وإلا فارغ
+     * (فيعرض المشغّل بث القناة نفسها بدل فيديو قديم قد يكون لقناة أخرى).
+     */
     private fun lastKnown(ch: LiveChannel): String =
-        if (ch.pageUrl == null) ch.videoId else prefs.getString(key(ch), null) ?: ch.videoId
+        if (ch.pageUrl == null) ch.videoId else prefs.getString(key(ch), null).orEmpty()
 
     private fun key(ch: LiveChannel) = "v:" + (ch.pageUrl ?: ch.name)
 

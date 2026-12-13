@@ -89,35 +89,28 @@ fun DhikrScreen(section: Section<Dhikr>, counts: Map<String, Int>, counter: Dhik
     }
 }
 
+/** فئات الأذكار: لمسة، أو ضغط مطوّل وسحب بين الفئات (مثل الآيفون). */
 @Composable
 private fun CategoryTabs(selected: String, onSelect: (String) -> Unit) {
-    Row(
-        Modifier
+    val cats = Config.dhikrCategories
+    PressDragSelector(
+        count = cats.size,
+        selected = cats.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(cats[it]) },
+        indicatorColor = NColors.Gold,
+        indicatorPadding = 5.dp,
+        indicatorCorner = 14.dp,
+        modifier = Modifier
             .fillMaxWidth()
+            .height(54.dp)
             .background(NColors.Surface, RoundedCornerShape(18.dp))
             .border(1.dp, NColors.Border, RoundedCornerShape(18.dp))
-            .padding(5.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Config.dhikrCategories.forEach { cat ->
-            val active = cat == selected
-            val bg by animateColorAsState(if (active) NColors.Gold else Color.Transparent, label = "tabBg")
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(bg)
-                    .clickable { onSelect(cat) }
-                    .padding(vertical = 11.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    cat,
-                    color = if (active) NColors.Background else NColors.Muted,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+    ) { i, highlighted ->
+        Text(
+            cats[i],
+            color = if (highlighted) NColors.Background else NColors.Muted,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
