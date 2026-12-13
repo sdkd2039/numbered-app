@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sutstudio.numberedapp.BuildConfig
 import com.sutstudio.numberedapp.data.AppUpdate
+import com.sutstudio.numberedapp.data.LiveLineup
 import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.LiveResolver
 import com.sutstudio.numberedapp.data.ContentRepository
@@ -16,7 +17,9 @@ import com.sutstudio.numberedapp.data.Section
 import com.sutstudio.numberedapp.data.Telawa
 import com.sutstudio.numberedapp.data.UpdateChecker
 import com.sutstudio.numberedapp.player.PlayerConnection
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,11 +57,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _occasions = MutableStateFlow<List<Occasion>>(emptyList())
     val occasions: StateFlow<List<Occasion>> = _occasions.asStateFlow()
 
-    /** رقم البث الحالي لكل قناة (يتحدّث تلقائيًا). */
-    private val _liveVideos = MutableStateFlow(
-        Config.channels.associate { it.channelId to liveResolver.lastKnown(it) }
-    )
-    val liveVideos: StateFlow<Map<String, String>> = _liveVideos.asStateFlow()
+    /** الإذاعات والقنوات من ورقة «بث مباشر»، مع رقم البث الجاري لكل قناة. */
+    private val _live = MutableStateFlow(Config.defaultLineup)
+    val live: StateFlow<LiveLineup> = _live.asStateFlow()
     private var lastLiveCheck = 0L
 
     private val _update = MutableStateFlow<AppUpdate?>(null)
@@ -77,6 +78,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { _update.value = updates.check(BuildConfig.VERSION_CODE) }
         scheduleMidnightReset()
         viewModelScope.launch {
+            _live.value = withContext(Dispatchers.IO) { liveResolver.cachedLineup() }
             while (true) {
                 refreshLive()
                 delay(15 * 60_000L)
@@ -86,8 +88,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun refreshLive() {
         lastLiveCheck = System.currentTimeMillis()
-        val fresh = liveResolver.resolveAll(Config.channels)
-        if (fresh != _liveVideos.value) _liveVideos.value = fresh
+        val fresh = liveResolver.refresh(_live.value)
+        if (fresh != _live.value) _live.value = fresh
     }
 
     /** تصفير عدّادات الأذكار عند الساعة 12 ص (بداية يوم جديد) حتى لو كان التطبيق مفتوحًا. */

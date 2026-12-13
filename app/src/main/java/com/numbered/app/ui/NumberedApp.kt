@@ -96,7 +96,7 @@ fun NumberedApp(
     val playerState by vm.player.state.collectAsStateWithLifecycle()
     val update by vm.update.collectAsStateWithLifecycle()
     val scrollToTop by vm.scrollToTop.collectAsStateWithLifecycle()
-    val liveVideos by vm.liveVideos.collectAsStateWithLifecycle()
+    val live by vm.live.collectAsStateWithLifecycle()
 
     // لكل قسم موضع تمرير خاص به
     val lists: Map<Tab, LazyListState> = Tab.entries.associateWith { rememberLazyListState() }
@@ -153,7 +153,7 @@ fun NumberedApp(
                 Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
                 Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
                 Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse, onDownloadImage)
-                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), liveVideos)
+                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), live)
             }
         }
     }

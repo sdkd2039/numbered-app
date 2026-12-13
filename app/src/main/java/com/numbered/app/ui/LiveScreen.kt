@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.sutstudio.numberedapp.R
-import com.sutstudio.numberedapp.data.Config
+import com.sutstudio.numberedapp.data.LiveLineup
 import com.sutstudio.numberedapp.player.PlayItem
 import com.sutstudio.numberedapp.player.PlayerConnection
 import com.sutstudio.numberedapp.player.PlayerUi
@@ -52,18 +52,21 @@ fun LiveScreen(
     playerState: PlayerUi,
     player: PlayerConnection,
     listState: LazyListState,
-    liveVideos: Map<String, String>
+    lineup: LiveLineup
 ) {
     val fullscreen = LocalFullscreen.current
+    val radios = lineup.radios
     var radioIndex by rememberSaveable { mutableIntStateOf(0) }
-    val station = Config.radios[radioIndex]
-    val radioId = "radio:$radioIndex"
-    val isCurrent = playerState.mediaId == radioId
+    if (radios.isNotEmpty() && radioIndex >= radios.size) radioIndex = 0
+    val station = radios.getOrNull(radioIndex)
+    val isCurrent = station != null && playerState.mediaId == "radio:${station.url}"
     val playing = isCurrent && playerState.isPlaying
 
     fun playStation(index: Int) {
-        val s = Config.radios[index]
-        player.playOrToggle(PlayItem("radio:$index", s.name, "بث مباشر", s.url, isLive = true, artworkUrl = s.logo))
+        val s = radios.getOrNull(index) ?: return
+        player.playOrToggle(
+            PlayItem("radio:${s.url}", s.name, "بث مباشر", s.url, isLive = true, artworkUrl = s.logo.ifBlank { null })
+        )
     }
 
     LazyColumn(
@@ -72,13 +75,13 @@ fun LiveScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { SectionTitle("الإذاعات") }
-        item {
+        if (station != null) item { SectionTitle("الإذاعات") }
+        if (station != null) item {
             NCard(highlighted = isCurrent) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = {
                         val wasPlaying = playerState.isPlaying && playerState.mediaId?.startsWith("radio:") == true
-                        radioIndex = (radioIndex - 1 + Config.radios.size) % Config.radios.size
+                        radioIndex = (radioIndex - 1 + radios.size) % radios.size
                         if (wasPlaying) playStation(radioIndex)
                     }) { Icon(painterResource(R.drawable.ic_chevron_right), "الإذاعة السابقة", tint = NColors.Gold) }
 
@@ -95,7 +98,7 @@ fun LiveScreen(
 
                     IconButton(onClick = {
                         val wasPlaying = playerState.isPlaying && playerState.mediaId?.startsWith("radio:") == true
-                        radioIndex = (radioIndex + 1) % Config.radios.size
+                        radioIndex = (radioIndex + 1) % radios.size
                         if (wasPlaying) playStation(radioIndex)
                     }) { Icon(painterResource(R.drawable.ic_chevron_left), "الإذاعة التالية", tint = NColors.Gold) }
                 }
@@ -127,17 +130,26 @@ fun LiveScreen(
             }
         }
 
-        item { SectionTitle("القنوات") }
-        items(Config.channels, key = { it.channelId }) { ch ->
+        if (lineup.channels.isNotEmpty()) item { SectionTitle("القنوات") }
+        items(lineup.channels, key = { it.name + "|" + (it.pageUrl ?: it.videoId) }) { ch ->
             NCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // صورة القناة من الورقة (إن وُجدت)
+                    if (ch.image != null) {
+                        AsyncImage(
+                            model = ch.image,
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(NColors.SurfaceHigh)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
                     Text(ch.name, style = MaterialTheme.typography.titleMedium, color = NColors.Text, modifier = Modifier.weight(1f))
                     LiveBadge()
                 }
                 Spacer(Modifier.size(12.dp))
                 // البث يعمل داخل التطبيق نفسه
                 // عند تغيّر رقم البث يُعاد تحميل المشغّل تلقائيًا
-                val videoId = liveVideos[ch.channelId]
+                val videoId = ch.videoId.ifBlank { null }
                 androidx.compose.runtime.key(videoId) {
                 YouTubeLive(
                     channel = ch,

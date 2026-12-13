@@ -19,7 +19,7 @@ object Config {
     const val SHEET_DHIKR = "الأذكار"
 
     /** اختياري: شيت «البث» لتثبيت رابط بث معيّن يدويًا (العمود A اسم القناة، العمود B رابط أو رقم الفيديو). */
-    const val SHEET_LIVE = "البث"
+    const val SHEET_LIVE = "بث مباشر"
 
     fun sheetUrl(sheet: String): String =
         "https://docs.google.com/spreadsheets/d/$SPREADSHEET_ID/gviz/tq?tqx=out:json&sheet=" +
@@ -40,10 +40,19 @@ object Config {
         )
     )
 
+    /** احتياط فقط: المحتوى الفعلي يأتي من ورقة «بث مباشر» في جوجل شيت. */
     val channels = listOf(
-        LiveChannel("قناة القرآن الكريم", "UCos52azQNBgW63_9uDJoPDA", "IsJTAdC3-Jw"),
-        LiveChannel("قناة السنة النبوية", "UCROKYPep-UuODNwyipe6JMw", "N49rpEA5DiQ")
+        LiveChannel(
+            "قناة القرآن الكريم", "UCos52azQNBgW63_9uDJoPDA", "IsJTAdC3-Jw",
+            pageUrl = "https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live"
+        ),
+        LiveChannel(
+            "قناة السنة النبوية", "UCROKYPep-UuODNwyipe6JMw", "N49rpEA5DiQ",
+            pageUrl = "https://www.youtube.com/channel/UCROKYPep-UuODNwyipe6JMw/live"
+        )
     )
+
+    val defaultLineup = LiveLineup(radios, channels)
 
     val dhikrCategories = listOf("الصباح", "المساء", "منوعة")
 }

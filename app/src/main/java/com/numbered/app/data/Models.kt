@@ -40,11 +40,22 @@ data class RadioStation(
     val url: String
 )
 
-/** قناة يوتيوب مباشرة. */
+/**
+ * قناة يوتيوب مباشرة.
+ * pageUrl: صفحة «مباشر» للقناة (يُقرأ منها رقم البث الحالي تلقائيًا)، وتكون فارغة إذا كان الرابط لفيديو ثابت.
+ */
 data class LiveChannel(
     val name: String,
     val channelId: String,
-    val videoId: String
+    val videoId: String,
+    val image: String? = null,
+    val pageUrl: String? = null
+)
+
+/** محتوى قسم البث المباشر كما في ورقة «بث مباشر». */
+data class LiveLineup(
+    val radios: List<RadioStation>,
+    val channels: List<LiveChannel>
 )
 
 /** حالة تحميل أي قسم: البيانات الحالية (ولو من الذاكرة)، وهل يجري التحديث، ورسالة خطأ إن وجدت. */
