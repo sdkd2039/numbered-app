@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 
 /**
- * أيقونة «بث مباشر» المتحركة: نقطة حمراء في الوسط وموجات بث على الجانبين ((( ● ))).
+ * أيقونة «بث مباشر» المتحركة: نقطة حمراء في الوسط وموجتا بث على كل جانب (( ● )).
  * الموجات تضيء بهدوء من الداخل للخارج، والنقطة تنبض ببطء، مثل إشارة البث.
  */
 @Composable
@@ -43,10 +43,10 @@ fun AnimatedLiveIcon(size: Dp, modifier: Modifier = Modifier) {
         val u = this.size.minDimension / 24f
         val c = Offset(this.size.width / 2f, this.size.height / 2f)
 
-        // ثلاث موجات على كل جانب؛ كل موجة تضيء بعد التي قبلها
-        val radii = floatArrayOf(5.2f, 7.6f, 10.0f)
+        // موجتان على كل جانب؛ الخارجية تضيء بعد الداخلية
+        val radii = floatArrayOf(6.0f, 9.6f)
         for (k in radii.indices) {
-            var d = phase - k * 0.22f
+            var d = phase - k * 0.3f
             if (d < 0f) d += 1f
             val glow = (1f - d * 3.2f).coerceIn(0f, 1f)
             val alpha = 0.28f + 0.72f * glow
@@ -54,7 +54,7 @@ fun AnimatedLiveIcon(size: Dp, modifier: Modifier = Modifier) {
             val stroke = Stroke(width = 1.9f * u, cap = StrokeCap.Round)
             val topLeft = Offset(c.x - r, c.y - r)
             val arcSize = Size(r * 2f, r * 2f)
-            val sweep = 64f - k * 6f
+            val sweep = 70f - k * 6f
             // اليمين
             drawArc(NColors.Red.copy(alpha = alpha), -sweep / 2f, sweep, false, topLeft, arcSize, style = stroke)
             // اليسار
