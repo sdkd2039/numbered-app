@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sutstudio.numberedapp.LiveActivity
 import com.sutstudio.numberedapp.R
 import com.sutstudio.numberedapp.data.AppUpdate
 import com.sutstudio.numberedapp.data.Telawa
@@ -98,7 +99,6 @@ fun NumberedApp(
     val update by vm.update.collectAsStateWithLifecycle()
     val scrollToTop by vm.scrollToTop.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
-    val watching by vm.watching.collectAsStateWithLifecycle()
 
     // لكل قسم موضع تمرير خاص به
     val lists: Map<Tab, LazyListState> = Tab.entries.associateWith { rememberLazyListState() }
@@ -106,7 +106,7 @@ fun NumberedApp(
     // التنقل بين الأقسام بالسحب يمين ويسار (مثل الآيفون)، والشريط السفلي يتبعه
     val pager = rememberPagerState(initialPage = tab.ordinal) { Tab.entries.size }
     LaunchedEffect(tab) {
-        if (pager.currentPage != tab.ordinal) pager.animateScrollToPage(tab.ordinal)
+        if (pager.currentPage != tab.ordinal) pager.scrollToPage(tab.ordinal)
     }
     LaunchedEffect(pager) {
         snapshotFlow { pager.settledPage }.collect { vm.setTab(Tab.entries[it]) }
@@ -122,8 +122,6 @@ fun NumberedApp(
 
     // زر الرجوع: من أي قسم إلى «تلاوات» أولًا، ثم الخروج
     BackHandler(enabled = tab != Tab.Telawat) { vm.selectTab(Tab.Telawat) }
-    // مشغّل البث المفتوح يُغلق قبل تغيير القسم
-    BackHandler(enabled = watching != null) { vm.closeWatch() }
     // ملء الشاشة يُغلق أولًا (مسجّل بعد السابق فله الأولوية)
     BackHandler(enabled = fullscreen.isActive) { fullscreen.exit() }
 
@@ -146,6 +144,8 @@ fun NumberedApp(
     ) { padding ->
         HorizontalPager(
             state = pager,
+            // التنقل بين الأقسام من الشريط السفلي فقط (لمسة أو ضغط مطوّل وسحب)
+            userScrollEnabled = false,
             modifier = Modifier.fillMaxSize().padding(padding),
             key = { Tab.entries[it].name }
         ) { page ->
@@ -157,14 +157,13 @@ fun NumberedApp(
                 Tab.Remaining -> RemainingScreen(occasions, lists.getValue(t))
                 Tab.Dhikr -> DhikrScreen(dhikr, counts, vm.counter, vm::refreshDhikr)
                 Tab.Pulse -> PulseScreen(pulse, lists.getValue(t), vm::refreshPulse, onDownloadImage)
-                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), live, vm::watch)
+                Tab.Live -> LiveScreen(playerState, vm.player, lists.getValue(t), live) { ch ->
+                    // البث يفتح في شاشة مشاهدة مستقلة (تعرض الصورة والصوت)
+                    vm.player.pause()
+                    context.startActivity(LiveActivity.intent(context, ch))
+                }
             }
         }
-    }
-
-    // مشغّل البث المباشر فوق الأقسام
-    watching?.let { ch ->
-        LiveWatch(channel = ch, fullscreen = fullscreen, onClose = vm::closeWatch)
     }
 
     // التلاوة المرئية بملء الشاشة (أفقي)
