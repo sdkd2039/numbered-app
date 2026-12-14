@@ -115,11 +115,9 @@ object Tasbeeh {
         val digit = min(lcdH * 0.66f, lcd.width() / 3.4f)
         val shown = (n % 10000).toString().padStart(4, '0')
         val digitsRight = lcd.right - 14f
-        // أرقام باهتة خلف العدد مثل شاشات المسابح
-        c.text("8888", digit, Color.argb(20, 242, 213, 154), digitsRight, lcd.centerY(), Align.RIGHT, face = c.title)
         c.text(shown, digit, Color.rgb(242, 213, 154), digitsRight, lcd.centerY(), Align.RIGHT)
         val rounds = n / ROUND
-        if (rounds > 0) c.text("×$rounds", 10f, WidgetColors.alpha(GOLD, 0.8f), lcd.left + 10f, lcd.bottom - 11f, Align.LEFT)
+        if (rounds > 0) c.text("الدورة $rounds", 9.5f, WidgetColors.alpha(GOLD, 0.8f), lcd.left + 10f, lcd.bottom - 11f, Align.LEFT)
 
         // زر التسبيح الكبير مع حلقة الدورة
         val top = lcd.bottom + 10f
@@ -136,7 +134,7 @@ object Tasbeeh {
             )
         })
         c.canvas.drawCircle(cx, cy, r - 1f, c.stroke(Color.argb(70, 255, 255, 255), 1.2f))
-        c.text("${n % ROUND} / $ROUND", (r * 0.28f).coerceIn(9f, 14f), Color.argb(170, 13, 17, 23), cx, cy, Align.CENTER)
+        c.text("${n % ROUND} من $ROUND", (r * 0.28f).coerceIn(9f, 14f), Color.argb(170, 13, 17, 23), cx, cy, Align.CENTER)
 
         // زر التصفير الصغير (أسفل اليسار)
         if (w >= 130f) {
