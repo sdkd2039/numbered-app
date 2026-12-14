@@ -428,13 +428,16 @@ object LiveWidgets {
             c.text("اضغط للمشاهدة", 9f, SOFT, w - 54f, h - 25f, maxWidth = w - 70f)
             return
         }
-        // الإذاعة (أو قناة بدون صورة): الشعار كبير في الوسط
+        // الإذاعة (أو قناة بدون صورة): الشعار والاسم والموجات في منتصف المساحة
         c.card()
         c.liveBadge(w - 12f, 22f)
-        val logo = min(72f, h - 98f).coerceAtLeast(36f)
-        val top = 40f
+        val areaTop = 38f
+        val areaBottom = h - 12f
+        val logo = min(min(w * 0.55f, 120f), areaBottom - areaTop - 64f).coerceAtLeast(36f)
+        val blockH = logo + 18f + 30f
+        val top = areaTop + (areaBottom - areaTop - blockH) / 2f
         logoBox(context, c, s, RectF(w / 2f - logo / 2f, top, w / 2f + logo / 2f, top + logo), circle = s?.radio == false)
-        c.text(s?.name ?: "بث مباشر", 12f, TEXT, w / 2f, top + logo + 18f, Align.CENTER, w - 24f)
+        c.text(s?.name ?: "بث مباشر", 13f, TEXT, w / 2f, top + logo + 18f, Align.CENTER, w - 24f)
         if (s?.radio != false) {
             // موجات صوت
             val heights = floatArrayOf(6f, 12f, 18f, 10f, 15f, 8f, 13f, 5f)
@@ -445,7 +448,7 @@ object LiveWidgets {
                 c.canvas.drawRoundRect(RectF(x, y - hh / 2f, x + 3f, y + hh / 2f), 1.5f, 1.5f, c.fill(WidgetColors.alpha(GOLD, 0.8f)))
             }
         } else {
-            c.text("اضغط للمشاهدة", 9f, SOFT, w / 2f, top + logo + 38f, Align.CENTER)
+            c.text("اضغط للمشاهدة", 9.5f, SOFT, w / 2f, top + logo + 40f, Align.CENTER)
         }
     }
 }

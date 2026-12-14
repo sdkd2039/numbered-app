@@ -73,6 +73,10 @@ class WidgetRenderTest {
         render("tasbeeh_tall", 180f, 270f) { DhikrWidgets.buildViews(ctx, true, 7, 180f to 270f) }
         repeat(35) { Tasbeeh.tap(ctx, 7) }
         render("tasbeeh_170", 170f, 170f) { DhikrWidgets.buildViews(ctx, true, 7, 170f to 170f) }
+        render("ring_tall2", 330f, 300f) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.RING, 0, 330f to 300f) }
+        render("counter_tall2", 330f, 300f) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.COUNTER, 0, 330f to 300f) }
+        LiveWidgets.choose(ctx, 90, "radio:إذاعة القرآن الكريم")
+        render("live_sq_tall", 180f, 300f) { LiveWidgets.buildViews(ctx, true, 90, 180f to 300f) }
         render("live_tall", 316f, 232f) { LiveWidgets.buildViews(ctx, false, 0, 316f to 232f) }
         render("dhikr_tall", 316f, 300f) { DhikrWidgets.buildViews(ctx, false, 0, 316f to 300f) }
 
