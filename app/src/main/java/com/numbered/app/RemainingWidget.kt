@@ -150,9 +150,9 @@ object RemainingWidgets {
             fun of(next: RemainingItem?, prev: RemainingItem?, now: Long): State {
                 if (next == null) return State("", "", "", 0, 0, 0, 0f)
                 val left = (next.gregorianMillis - now).coerceAtLeast(0L)
-                val progress = if (prev != null && next.gregorianMillis > prev.gregorianMillis) {
-                    ((now - prev.gregorianMillis).toFloat() / (next.gregorianMillis - prev.gregorianMillis)).coerceIn(0f, 1f)
-                } else 0f
+                // بداية العدّ: المناسبة السابقة، وإن لم توجد نفترض 120 يومًا قبل المناسبة
+                val start = prev?.gregorianMillis?.takeIf { it < next.gregorianMillis } ?: (next.gregorianMillis - 120 * DAY)
+                val progress = ((now - start).toFloat() / (next.gregorianMillis - start)).coerceIn(0f, 1f)
                 return State(
                     displayName(next.name), next.hijriDate, next.gregorianDate,
                     left / DAY, (left % DAY) / HOUR, (left % HOUR) / MINUTE, progress
