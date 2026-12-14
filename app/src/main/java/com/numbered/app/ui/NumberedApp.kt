@@ -215,11 +215,11 @@ private fun LiveHeaderMark() {
         Modifier.fillMaxHeight(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AnimatedLiveIcon(34.dp)
-        Spacer(Modifier.width(8.dp))
+        AnimatedLiveIcon(28.dp)
+        Spacer(Modifier.width(6.dp))
         Text(
             "بث مباشر",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = NColors.Text,
             maxLines = 1

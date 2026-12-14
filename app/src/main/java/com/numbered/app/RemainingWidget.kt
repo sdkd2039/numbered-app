@@ -44,6 +44,8 @@ class RemainingWidget : AppWidgetProvider() {
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_BOOT_COMPLETED,
             ACTION_REFRESH -> {
                 refreshAll(context)
                 scheduleNextUpdate(context)
@@ -93,8 +95,9 @@ class RemainingWidget : AppWidgetProvider() {
         /** إعادة رسم كل نسخ الويدجت (بعد تحديث المواعيد من الشيت مثلًا). */
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            manager.getAppWidgetIds(ComponentName(context, RemainingWidget::class.java))
-                .forEach { updateWidget(context, it) }
+            val ids = manager.getAppWidgetIds(ComponentName(context, RemainingWidget::class.java))
+            ids.forEach { updateWidget(context, it) }
+            if (ids.isNotEmpty()) scheduleNextUpdate(context)
         }
 
         /** الاسم كما يظهر في التطبيق. */
@@ -107,6 +110,11 @@ class RemainingWidget : AppWidgetProvider() {
         }
 
         private fun updateWidget(context: Context, widgetId: Int) {
+            AppWidgetManager.getInstance(context).updateAppWidget(widgetId, buildViews(context, widgetId))
+        }
+
+        /** يبني شكل الويدجت (يُستخدم أيضًا في اختبار الرسم). */
+        internal fun buildViews(context: Context, widgetId: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_remaining)
 
             // عرض النصوص حسب مقاس الويدجت (بالـ dp)
@@ -115,9 +123,9 @@ class RemainingWidget : AppWidgetProvider() {
             val chipW = (widthDp - 40f) / 3f - 8f
             val dateW = widthDp - 32f
 
-            WidgetText.set(context, views, R.id.remaining_days_label, "يوم", 9f, chipW)
-            WidgetText.set(context, views, R.id.remaining_hours_label, "ساعة", 9f, chipW)
-            WidgetText.set(context, views, R.id.remaining_minutes_label, "دقيقة", 9f, chipW)
+            WidgetText.set(context, views, R.id.remaining_days_label, "يوم", 10f, chipW / 2f)
+            WidgetText.set(context, views, R.id.remaining_hours_label, "ساعة", 10f, chipW / 2f)
+            WidgetText.set(context, views, R.id.remaining_minutes_label, "دقيقة", 10f, chipW / 2f)
 
             val now = System.currentTimeMillis()
             val next = RemainingRepository.nextUpcoming(context, now)
@@ -165,7 +173,7 @@ class RemainingWidget : AppWidgetProvider() {
                 )
             }
 
-            AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)
+            return views
         }
 
         private fun progress(previous: Long?, next: Long, now: Long): Int {

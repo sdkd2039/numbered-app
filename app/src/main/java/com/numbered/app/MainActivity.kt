@@ -74,6 +74,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.onResume()
+        // تحديث الويدجت عند فتح التطبيق (يضمن رسمها بالتصميم الحالي بعد أي تحديث)
+        try {
+            RemainingWidget.refreshAll(this)
+            DhikrWidget().refreshAll(this)
+        } catch (_: Exception) {
+        }
     }
 
     private fun withStoragePermission(action: () -> Unit) {

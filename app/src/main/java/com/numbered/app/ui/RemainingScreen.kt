@@ -111,7 +111,10 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
                 val caption = "⏳ المتبقي على ${shareName(o.name)}:\n$days يوم و $hours ساعة و $minutes دقيقة.\n" +
                     "نسأل الله أن يبلغنا إياها ونحن بصحة وعافية.\n\n🔗 ${Config.SITE_URL}"
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ShareButton(R.drawable.ic_image, "مشاركة صورة", Modifier.weight(1f)) {
+                    ShareButton(R.drawable.ic_share, "مشاركة النص", Modifier.weight(1f)) {
+                        shareText(context, caption)
+                    }
+                    ShareButton(R.drawable.ic_image, "مشاركة الصورة", Modifier.weight(1f)) {
                         scope.launch {
                             ShareImage.shareRemaining(
                                 context,
@@ -123,9 +126,6 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
                                 caption = caption
                             )
                         }
-                    }
-                    ShareButton(R.drawable.ic_share, "مشاركة نص", Modifier.weight(1f)) {
-                        shareText(context, caption)
                     }
                 }
             }

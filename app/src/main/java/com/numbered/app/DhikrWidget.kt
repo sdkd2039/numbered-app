@@ -85,6 +85,12 @@ class DhikrWidget : AppWidgetProvider() {
             AppWidgetManager.INVALID_APPWIDGET_ID
         )
 
+        // بعد تحديث التطبيق أو إعادة تشغيل الجهاز: إعادة رسم كل نسخ الويدجت
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            refreshAll(context)
+            return
+        }
+
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             return
         }
@@ -461,11 +467,23 @@ class DhikrWidget : AppWidgetProvider() {
         )
     }
 
+    /** إعادة رسم كل نسخ ويدجت الذكر. */
+    fun refreshAll(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        manager.getAppWidgetIds(android.content.ComponentName(context, DhikrWidget::class.java))
+            .forEach { updateWidget(context, manager, it) }
+    }
+
     private fun updateWidget(
         context: Context,
         manager: AppWidgetManager,
         widgetId: Int
     ) {
+        manager.updateAppWidget(widgetId, buildViews(context, widgetId))
+    }
+
+    /** يبني شكل الويدجت (يُستخدم أيضًا في اختبار الرسم). */
+    internal fun buildViews(context: Context, widgetId: Int): RemoteViews {
 
         val views =
             RemoteViews(
@@ -494,8 +512,7 @@ class DhikrWidget : AppWidgetProvider() {
             WidgetText.set(context, views, R.id.dhikr_text, "تعذر قراءة بيانات الأذكار", 14f, textW, maxLines = 4, lineSpacingDp = 4f)
             WidgetText.set(context, views, R.id.dhikr_count, "0", 18f, 48f)
             WidgetText.set(context, views, R.id.dhikr_target, "من 0", 8f, 48f)
-            manager.updateAppWidget(widgetId, views)
-            return
+            return views
         }
 
         val index = prefs.getInt(KEY_INDEX_PREFIX + widgetId, 0).coerceIn(0, list.lastIndex)
@@ -526,7 +543,7 @@ class DhikrWidget : AppWidgetProvider() {
         // لمسة على نص الذكر تعدّ أيضًا (هدف أكبر للإصبع)
         views.setOnClickPendingIntent(R.id.dhikr_text, createIncrementIntent(context, widgetId))
 
-        manager.updateAppWidget(widgetId, views)
+        return views
     }
 
     /** «أذكار الصباح» / «أذكار المساء» / «أذكار منوعة». */

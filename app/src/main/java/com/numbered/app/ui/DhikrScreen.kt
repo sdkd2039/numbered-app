@@ -197,13 +197,13 @@ private fun DhikrPager(list: List<Dhikr>, counts: Map<String, Int>, counter: Dhi
         HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = NColors.Border)
         Row(Modifier.padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val caption = "أذكار $category\n\n${current.text}\n\nعدد التكرار: ${current.target}\n\n🔗 ${Config.SITE_URL}"
-            ActionChip(R.drawable.ic_image, "مشاركة صورة", Modifier.weight(1f)) {
+            ActionChip(R.drawable.ic_share, "مشاركة النص", Modifier.weight(1f)) {
+                shareText(context, caption)
+            }
+            ActionChip(R.drawable.ic_image, "مشاركة الصورة", Modifier.weight(1f)) {
                 scope.launch {
                     ShareImage.shareDhikr(context, category, current.text, current.target, caption)
                 }
-            }
-            ActionChip(R.drawable.ic_share, "مشاركة نص", Modifier.weight(1f)) {
-                shareText(context, caption)
             }
         }
     }

@@ -80,7 +80,7 @@ def remaining():
     text(d, (pad, dp(16)), "المتبقي على", 9, GOLD, anchor="lm")
     text(d, (pad, dp(31)), "شهر رمضان", 14, TEXT, anchor="lm")
     # الخانات
-    top, bottom = dp(46), dp(100)
+    top, bottom = dp(50), dp(92)
     gap = dp(6)
     cw = (W - 2 * pad - 2 * gap) / 3
     items = [("56", "يوم", True), ("9", "ساعة", False), ("41", "دقيقة", False)]
@@ -91,9 +91,13 @@ def remaining():
             d.rounded_rectangle([x0, top, x1, bottom], radius=dp(16), fill=GOLD + (40,), outline=GOLD + (153,), width=D)
         else:
             d.rounded_rectangle([x0, top, x1, bottom], radius=dp(16), fill=CHIP + (179,), outline=(255, 255, 255, 31), width=D)
-        cx = (x0 + x1) / 2
-        text(d, (cx, top + dp(21)), v, 20, GOLD_LIGHT if gold else TEXT)
-        text(d, (cx, top + dp(41)), label, 9, GOLD if gold else MUTED)
+        cx, cy = (x0 + x1) / 2, (top + bottom) / 2
+        # الرقم يمينًا والاسم يساره في سطر واحد
+        nw = d.textlength(v, font=font(20))
+        lw = d.textlength(label, font=font(10), direction="rtl", language="ar")
+        start = cx + (nw + dp(5) + lw) / 2
+        text(d, (start, cy), v, 20, GOLD_LIGHT if gold else TEXT, anchor="rm")
+        text(d, (start - nw - dp(5), cy), label, 10, GOLD if gold else MUTED, anchor="rm")
     progress(d, pad, dp(108), W - pad, 0.62)
     text(d, (W / 2, dp(124)), "1 رمضان 1448 هـ  |  8 فبراير 2027 م", 9, MUTED)
     img.save(f"{RES}/drawable-nodpi/widget_preview_remaining.png")
