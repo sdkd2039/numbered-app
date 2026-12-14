@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- أسماء الويدجت ووصفها كما تظهر في قائمة الويدجت -->
+    <string name="widget_remaining_name">المتبقي</string>
+    <string name="widget_remaining_description">العد التنازلي لأقرب مناسبة: رمضان والعيدين وعشر ذي الحجة</string>
+    <string name="widget_dhikr_name">الذكر</string>
+    <string name="widget_dhikr_description">أذكار الصباح والمساء مع عدّاد تسبيح من الشاشة الرئيسية</string>
+</resources>

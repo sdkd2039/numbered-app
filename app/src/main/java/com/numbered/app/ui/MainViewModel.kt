@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sutstudio.numberedapp.BuildConfig
+import com.sutstudio.numberedapp.RemainingWidget
 import com.sutstudio.numberedapp.data.AppUpdate
 import com.sutstudio.numberedapp.data.LiveChannel
 import com.sutstudio.numberedapp.data.LiveLineup
@@ -72,7 +73,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         player.connect()
-        viewModelScope.launch { _occasions.value = repo.occasions() }
+        refreshOccasions()
         refreshTelawat()
         refreshDhikr()
         refreshPulse()
@@ -124,6 +125,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onResume() {
         counter.resetIfNewDay()
+    }
+
+    /** المواعيد المحفوظة فورًا، ثم ورقة «المتبقي» من الشيت، ثم تحديث ويدجت المتبقي. */
+    fun refreshOccasions() = viewModelScope.launch {
+        _occasions.value = repo.occasions()
+        try {
+            val fresh = repo.fetchOccasions()
+            if (fresh.isNotEmpty() && fresh != _occasions.value) {
+                _occasions.value = fresh
+                RemainingWidget.refreshAll(getApplication<Application>())
+            }
+        } catch (_: Exception) {
+        }
     }
 
     fun refreshTelawat() = viewModelScope.launch {

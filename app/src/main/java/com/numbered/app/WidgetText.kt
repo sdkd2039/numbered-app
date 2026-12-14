@@ -32,7 +32,7 @@ object WidgetText {
     @Volatile
     private var cachedTypeface: Typeface? = null
 
-    private fun typeface(context: Context): Typeface {
+    fun typeface(context: Context): Typeface {
         cachedTypeface?.let { return it }
         val tf = try {
             Typeface.createFromAsset(context.applicationContext.assets, FONT_ASSET)

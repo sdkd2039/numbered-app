@@ -7,372 +7,182 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.view.View
+import android.os.Bundle
 import android.widget.RemoteViews
+import com.sutstudio.numberedapp.data.Config
+import com.sutstudio.numberedapp.data.DiskCache
+import com.sutstudio.numberedapp.data.Http
+import kotlin.concurrent.thread
 
+/**
+ * ويدجت «المتبقي»: أقرب مناسبة قادمة مع الأيام والساعات والدقائق المتبقية.
+ * المواعيد من ورقة «المتبقي» في جوجل شيت (تُحدَّث من الويدجت كل 6 ساعات)،
+ * وإن لم تتوفر فمن النسخة المضمّنة في التطبيق.
+ */
 class RemainingWidget : AppWidgetProvider() {
 
-    override fun onUpdate(
-        context: Context,
-        manager: AppWidgetManager,
-        ids: IntArray
-    ) {
-        ids.forEach { widgetId ->
-            updateWidget(
-                context,
-                widgetId
-            )
-        }
-
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { updateWidget(context, it) }
         scheduleNextUpdate(context)
+        syncSheetIfStale(context)
     }
 
     override fun onAppWidgetOptionsChanged(
         context: Context,
         manager: AppWidgetManager,
         widgetId: Int,
-        newOptions: android.os.Bundle
+        newOptions: Bundle
     ) {
         super.onAppWidgetOptionsChanged(context, manager, widgetId, newOptions)
         // إعادة رسم النصوص عند تغيير حجم الويدجت
         updateWidget(context, widgetId)
     }
 
-    override fun onReceive(
-        context: Context,
-        intent: Intent
-    ) {
-        super.onReceive(
-            context,
-            intent
-        )
-
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
         when (intent.action) {
-
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             ACTION_REFRESH -> {
-
-                val manager =
-                    AppWidgetManager.getInstance(
-                        context
-                    )
-
-                val component =
-                    ComponentName(
-                        context,
-                        RemainingWidget::class.java
-                    )
-
-                manager
-                    .getAppWidgetIds(component)
-                    .forEach { widgetId ->
-
-                        updateWidget(
-                            context,
-                            widgetId
-                        )
-                    }
-
+                refreshAll(context)
                 scheduleNextUpdate(context)
+                syncSheetIfStale(context)
+            }
+        }
+    }
+
+    /** يقرأ ورقة «المتبقي» من الشيت إن مرّ على آخر قراءة أكثر من 6 ساعات. */
+    private fun syncSheetIfStale(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong(KEY_LAST_SYNC, 0L) < SYNC_INTERVAL) return
+        prefs.edit().putLong(KEY_LAST_SYNC, now).apply()
+        val pending = goAsync()
+        val app = context.applicationContext
+        thread(name = "remaining-sheet") {
+            try {
+                val raw = Http.get(Config.sheetUrl(Config.SHEET_REMAINING))
+                if (RemainingRepository.fromGviz(raw).isNotEmpty()) {
+                    DiskCache(app).write(RemainingRepository.CACHE_FILE, raw)
+                    refreshAll(app)
+                }
+            } catch (_: Exception) {
+                // بدون إنترنت: نحاول مرة أخرى بعد قليل
+                prefs.edit().putLong(KEY_LAST_SYNC, now - SYNC_INTERVAL + RETRY_AFTER).apply()
+            } finally {
+                pending.finish()
             }
         }
     }
 
     companion object {
 
-        private const val ACTION_REFRESH =
-            "com.sutstudio.numberedapp.action.REMAINING_REFRESH"
+        private const val ACTION_REFRESH = "com.sutstudio.numberedapp.action.REMAINING_REFRESH"
+        private const val PREFS = "remaining_widget"
+        private const val KEY_LAST_SYNC = "last_sheet_sync"
 
-        // تحديث الودجت كل دقيقة
-        private const val UPDATE_INTERVAL =
-            60L * 1000L
+        private const val UPDATE_INTERVAL = 60_000L
+        private const val SYNC_INTERVAL = 6 * 60 * 60_000L
+        private const val RETRY_AFTER = 30 * 60_000L
 
-        private const val MILLIS_PER_MINUTE =
-            1000L * 60L
+        private const val MINUTE = 60_000L
+        private const val HOUR = 60 * MINUTE
+        private const val DAY = 24 * HOUR
 
-        private const val MILLIS_PER_HOUR =
-            1000L * 60L * 60L
+        /** إعادة رسم كل نسخ الويدجت (بعد تحديث المواعيد من الشيت مثلًا). */
+        fun refreshAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            manager.getAppWidgetIds(ComponentName(context, RemainingWidget::class.java))
+                .forEach { updateWidget(context, it) }
+        }
 
-        private const val MILLIS_PER_DAY =
-            1000L * 60L * 60L * 24L
+        /** الاسم كما يظهر في التطبيق. */
+        private fun displayName(name: String): String = when {
+            name.contains("رمضان") -> "شهر رمضان"
+            name.contains("الفطر") -> "عيد الفطر"
+            name.contains("الأضحى") || name.contains("الاضحى") -> "عيد الأضحى"
+            name.contains("عشر") -> "عشر ذي الحجة"
+            else -> name
+        }
 
-        private fun updateWidget(
-            context: Context,
-            widgetId: Int
-        ) {
-
-            val views =
-                RemoteViews(
-                    context.packageName,
-                    R.layout.widget_remaining
-                )
+        private fun updateWidget(context: Context, widgetId: Int) {
+            val views = RemoteViews(context.packageName, R.layout.widget_remaining)
 
             // عرض النصوص حسب مقاس الويدجت (بالـ dp)
-            val widthDp =
-                WidgetText.widgetWidthDp(context, widgetId).toFloat()
-            val nameW = widthDp - 65f
-            val chipW = (widthDp - 20f) / 3f - 10f
-            val dateW = widthDp - 24f
+            val widthDp = WidgetText.widgetWidthDp(context, widgetId).toFloat()
+            val nameW = widthDp - 120f
+            val chipW = (widthDp - 40f) / 3f - 8f
+            val dateW = widthDp - 32f
 
-            WidgetText.set(context, views, R.id.remaining_days_label, "اليوم", 8f, chipW)
-            WidgetText.set(context, views, R.id.remaining_hours_label, "الساعة", 8f, chipW)
-            WidgetText.set(context, views, R.id.remaining_minutes_label, "الدقيقة", 8f, chipW)
+            WidgetText.set(context, views, R.id.remaining_days_label, "يوم", 9f, chipW)
+            WidgetText.set(context, views, R.id.remaining_hours_label, "ساعة", 9f, chipW)
+            WidgetText.set(context, views, R.id.remaining_minutes_label, "دقيقة", 9f, chipW)
 
-            val now =
-                System.currentTimeMillis()
+            val now = System.currentTimeMillis()
+            val next = RemainingRepository.nextUpcoming(context, now)
 
-            val nextEvent =
-                RemainingRepository.nextUpcoming(
-                    context,
-                    now
+            if (next == null) {
+                WidgetText.set(context, views, R.id.remaining_caption, "المتبقي", 9f, nameW)
+                WidgetText.set(context, views, R.id.remaining_event_name, "لا توجد مناسبة قادمة", 13f, nameW)
+                listOf(R.id.remaining_days, R.id.remaining_hours, R.id.remaining_minutes).forEach {
+                    WidgetText.set(context, views, it, "0", 20f, chipW)
+                }
+                WidgetText.set(context, views, R.id.remaining_hijri_date, "", 9f, dateW)
+                views.setProgressBar(R.id.remaining_progress, 100, 0, false)
+            } else {
+                // نفس طريقة موقع معدودات: الأيام ثم الساعات ثم الدقائق المكتملة
+                val left = (next.gregorianMillis - now).coerceAtLeast(0L)
+                val days = left / DAY
+                val hours = (left % DAY) / HOUR
+                val minutes = (left % HOUR) / MINUTE
+
+                WidgetText.set(context, views, R.id.remaining_caption, "المتبقي على", 9f, nameW)
+                WidgetText.set(context, views, R.id.remaining_event_name, displayName(next.name), 14f, nameW)
+                WidgetText.set(context, views, R.id.remaining_days, days.toString(), 20f, chipW)
+                WidgetText.set(context, views, R.id.remaining_hours, hours.toString(), 20f, chipW)
+                WidgetText.set(context, views, R.id.remaining_minutes, minutes.toString(), 20f, chipW)
+                WidgetText.set(
+                    context, views, R.id.remaining_hijri_date,
+                    "${next.hijriDate}  |  ${next.gregorianDate}", 9f, dateW
                 )
 
-            if (nextEvent == null) {
-
-                WidgetText.set(context, views, R.id.remaining_event_name, "لا توجد مناسبة قادمة", 15f, nameW)
-
-                WidgetText.set(context, views, R.id.remaining_days, "0", 21f, chipW)
-
-                WidgetText.set(context, views, R.id.remaining_hours, "0", 21f, chipW)
-
-                WidgetText.set(context, views, R.id.remaining_minutes, "0", 21f, chipW)
-
-                WidgetText.set(context, views, R.id.remaining_hijri_date, "", 8f, dateW)
-
-                views.setViewVisibility(
-                    R.id.remaining_days_box,
-                    View.VISIBLE
-                )
-
-                views.setViewVisibility(
-                    R.id.remaining_hours_box,
-                    View.VISIBLE
-                )
-
-                views.setViewVisibility(
-                    R.id.remaining_minutes_box,
-                    View.VISIBLE
-                )
-
+                val previous = RemainingRepository.previousEvent(context, next)
                 views.setProgressBar(
-                    R.id.remaining_progress,
-                    100,
-                    0,
-                    false
+                    R.id.remaining_progress, 100,
+                    progress(previous?.gregorianMillis, next.gregorianMillis, now), false
                 )
-
-                setOpenAppAction(
-                    context,
-                    widgetId,
-                    views
-                )
-
-                updateAppWidget(
-                    context,
-                    widgetId,
-                    views
-                )
-
-                return
             }
 
-            val remainingMillis =
-                (
-                    nextEvent.gregorianMillis - now
-                ).coerceAtLeast(0L)
-
-            // نفس طريقة موقع معدودات:
-            // الأيام ثم الساعات ثم الدقائق المكتملة
-            val days =
-                remainingMillis /
-                    MILLIS_PER_DAY
-
-            val hours =
-                (
-                    remainingMillis %
-                        MILLIS_PER_DAY
-                ) / MILLIS_PER_HOUR
-
-            val minutes =
-                (
-                    remainingMillis %
-                        MILLIS_PER_HOUR
-                ) / MILLIS_PER_MINUTE
-
-            WidgetText.set(context, views, R.id.remaining_event_name, nextEvent.name, 15f, nameW)
-
-            WidgetText.set(context, views, R.id.remaining_days, days.toString(), 21f, chipW)
-
-            WidgetText.set(context, views, R.id.remaining_hours, hours.toString(), 21f, chipW)
-
-            WidgetText.set(context, views, R.id.remaining_minutes, minutes.toString(), 21f, chipW)
-
-            WidgetText.set(context, views, R.id.remaining_hijri_date, "${nextEvent.hijriDate} | ${nextEvent.gregorianDate}", 8f, dateW)
-
-            views.setViewVisibility(
-                R.id.remaining_days_box,
-                View.VISIBLE
-            )
-
-            views.setViewVisibility(
-                R.id.remaining_hours_box,
-                View.VISIBLE
-            )
-
-            views.setViewVisibility(
-                R.id.remaining_minutes_box,
-                View.VISIBLE
-            )
-
-            val previousEvent =
-                RemainingRepository.previousEvent(
-                    context,
-                    nextEvent
-                )
-
-            val progress =
-                calculateProgress(
-                    previousEvent?.gregorianMillis,
-                    nextEvent.gregorianMillis,
-                    now
-                )
-
-            views.setProgressBar(
-                R.id.remaining_progress,
-                100,
-                progress,
-                false
-            )
-
-            // الضغط على الودجت يفتح التطبيق كما كان
-            setOpenAppAction(
-                context,
-                widgetId,
-                views
-            )
-
-            updateAppWidget(
-                context,
-                widgetId,
-                views
-            )
-        }
-
-        private fun setOpenAppAction(
-            context: Context,
-            widgetId: Int,
-            views: RemoteViews
-        ) {
-
-            context.packageManager
-                .getLaunchIntentForPackage(
-                    context.packageName
-                )
-                ?.let { launchIntent ->
-
-                    views.setOnClickPendingIntent(
-                        R.id.remaining_root,
-                        PendingIntent.getActivity(
-                            context,
-                            widgetId,
-                            launchIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or
-                                PendingIntent.FLAG_IMMUTABLE
-                        )
+            // الضغط على الويدجت يفتح التطبيق
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
+                views.setOnClickPendingIntent(
+                    R.id.remaining_root,
+                    PendingIntent.getActivity(
+                        context, widgetId, launch,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                }
-        }
-
-        private fun updateAppWidget(
-            context: Context,
-            widgetId: Int,
-            views: RemoteViews
-        ) {
-
-            AppWidgetManager
-                .getInstance(context)
-                .updateAppWidget(
-                    widgetId,
-                    views
                 )
-        }
-
-        private fun calculateProgress(
-            previousMillis: Long?,
-            nextMillis: Long,
-            nowMillis: Long
-        ): Int {
-
-            if (previousMillis == null) {
-                return 0
             }
 
-            if (nextMillis <= previousMillis) {
-                return 0
-            }
-
-            val totalDuration =
-                nextMillis - previousMillis
-
-            val elapsedDuration =
-                (
-                    nowMillis - previousMillis
-                ).coerceIn(
-                    0L,
-                    totalDuration
-                )
-
-            val progress =
-                (
-                    elapsedDuration.toDouble() /
-                        totalDuration.toDouble() *
-                        100.0
-                ).toInt()
-
-            return progress.coerceIn(
-                0,
-                100
-            )
+            AppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)
         }
 
-        private fun scheduleNextUpdate(
-            context: Context
-        ) {
+        private fun progress(previous: Long?, next: Long, now: Long): Int {
+            if (previous == null || next <= previous) return 0
+            val total = next - previous
+            val elapsed = (now - previous).coerceIn(0L, total)
+            return (elapsed * 100 / total).toInt().coerceIn(0, 100)
+        }
 
-            val intent =
-                Intent(
-                    context,
-                    RemainingWidget::class.java
-                ).apply {
-                    action =
-                        ACTION_REFRESH
-                }
-
-            val pendingIntent =
-                PendingIntent.getBroadcast(
-                    context,
-                    9001,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or
-                        PendingIntent.FLAG_IMMUTABLE
-                )
-
-            val alarmManager =
-                context.getSystemService(
-                    Context.ALARM_SERVICE
-                ) as AlarmManager
-
-            val triggerAt =
-                System.currentTimeMillis() +
-                    UPDATE_INTERVAL
-
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.RTC,
-                triggerAt,
-                pendingIntent
+        private fun scheduleNextUpdate(context: Context) {
+            val intent = Intent(context, RemainingWidget::class.java).apply { action = ACTION_REFRESH }
+            val pending = PendingIntent.getBroadcast(
+                context, 9001, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarm.setAndAllowWhileIdle(AlarmManager.RTC, System.currentTimeMillis() + UPDATE_INTERVAL, pending)
         }
     }
 }

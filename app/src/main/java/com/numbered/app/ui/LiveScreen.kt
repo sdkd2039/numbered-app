@@ -82,17 +82,6 @@ fun LiveScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // رأس القسم: أيقونة البث تتحرك بهدوء
-        item {
-            Column(
-                Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                AnimatedLiveIcon(72.dp)
-                Spacer(Modifier.height(6.dp))
-                Text("البث المباشر", style = MaterialTheme.typography.titleLarge, color = NColors.Text)
-            }
-        }
         if (station != null) item { SectionTitle("الإذاعات") }
         if (station != null) item {
             NCard(highlighted = isCurrent) {

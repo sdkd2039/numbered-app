@@ -106,11 +106,21 @@ class ContentRepository(private val context: Context) {
 
     // ---------- المتبقي ----------
 
+    /** آخر نسخة من ورقة «المتبقي»، وإلا المواعيد المضمّنة في التطبيق. */
     suspend fun occasions(): List<Occasion> = withContext(Dispatchers.IO) {
-        RemainingRepository.load(context).map {
-            Occasion(it.name, it.hijriDate, it.gregorianDate, it.gregorianMillis)
-        }
+        RemainingRepository.load(context).map(::toOccasion)
     }
+
+    /** يقرأ ورقة «المتبقي» من الشيت ويحفظها (يستخدمها الويدجت أيضًا). */
+    suspend fun fetchOccasions(): List<Occasion> = withContext(Dispatchers.IO) {
+        val raw = Http.get(Config.sheetUrl(Config.SHEET_REMAINING))
+        val list = RemainingRepository.fromGviz(raw)
+        if (list.isNotEmpty()) cache.write(RemainingRepository.CACHE_FILE, raw)
+        list.map(::toOccasion)
+    }
+
+    private fun toOccasion(it: com.sutstudio.numberedapp.RemainingItem) =
+        Occasion(it.name, it.hijriDate, it.gregorianDate, it.gregorianMillis)
 
     private companion object {
         const val TELAWAT = "telawat.txt"

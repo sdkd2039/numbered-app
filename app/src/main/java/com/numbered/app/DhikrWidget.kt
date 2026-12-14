@@ -476,169 +476,63 @@ class DhikrWidget : AppWidgetProvider() {
         // عرض النصوص حسب مقاس الويدجت (بالـ dp)
         val widthDp =
             WidgetText.widgetWidthDp(context, widgetId).toFloat()
-        val catW = widthDp - 88f
-        val textW = widthDp - 24f
-        val buttonW = (widthDp - 20f) / 3f - 8f
+        val catW = widthDp - 150f
+        val textW = widthDp - 28f
+        val buttonW = (widthDp - 24f - 80f) / 2f - 12f
 
-        WidgetText.set(context, views, R.id.dhikr_previous, "السابق", 11f, buttonW)
-        WidgetText.set(context, views, R.id.dhikr_reset, "تصفير", 11f, buttonW)
-        WidgetText.set(context, views, R.id.dhikr_next, "التالي", 11f, buttonW)
+        WidgetText.set(context, views, R.id.dhikr_previous, "السابق", 12f, buttonW)
+        WidgetText.set(context, views, R.id.dhikr_next, "التالي", 12f, buttonW)
 
-        val data =
-            DhikrRepository.load(context)
-
-        if (data.isEmpty()) {
-
-            WidgetText.set(context, views, R.id.dhikr_category, "الأذكار", 13f, catW)
-
-            WidgetText.set(context, views, R.id.dhikr_text, "تعذر قراءة بيانات الأذكار", 15f, textW, maxLines = 5, lineSpacingDp = 3f)
-
-            WidgetText.set(context, views, R.id.dhikr_count, "0", 24f, 60f)
-
-            WidgetText.set(context, views, R.id.dhikr_target, "من 0", 9f, textW)
-
-            manager.updateAppWidget(
-                widgetId,
-                views
-            )
-
-            return
-        }
-
-        val prefs =
-            context.getSharedPreferences(
-                PREFS,
-                Context.MODE_PRIVATE
-            )
-
-        val category =
-            prefs.getString(
-                KEY_CATEGORY_PREFIX + widgetId,
-                DEFAULT_CATEGORY
-            ) ?: DEFAULT_CATEGORY
-
-        val list =
-            data.filter {
-                normalizeCategory(it.category) ==
-                    normalizeCategory(category)
-            }.ifEmpty {
-                data
-            }
+        val data = DhikrRepository.load(context)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val category = prefs.getString(KEY_CATEGORY_PREFIX + widgetId, DEFAULT_CATEGORY) ?: DEFAULT_CATEGORY
+        val list = data.filter { normalizeCategory(it.category) == normalizeCategory(category) }.ifEmpty { data }
 
         if (list.isEmpty()) {
-
-            WidgetText.set(context, views, R.id.dhikr_category, "الأذكار", 13f, catW)
-
-            WidgetText.set(context, views, R.id.dhikr_text, "لا توجد أذكار", 15f, textW, maxLines = 5, lineSpacingDp = 3f)
-
-            WidgetText.set(context, views, R.id.dhikr_count, "0", 24f, 60f)
-
-            WidgetText.set(context, views, R.id.dhikr_target, "من 0", 9f, textW)
-
-            manager.updateAppWidget(
-                widgetId,
-                views
-            )
-
+            WidgetText.set(context, views, R.id.dhikr_category, "الأذكار", 11f, catW)
+            WidgetText.set(context, views, R.id.dhikr_position, "", 10f, 60f)
+            WidgetText.set(context, views, R.id.dhikr_text, "تعذر قراءة بيانات الأذكار", 14f, textW, maxLines = 4, lineSpacingDp = 4f)
+            WidgetText.set(context, views, R.id.dhikr_count, "0", 18f, 48f)
+            WidgetText.set(context, views, R.id.dhikr_target, "من 0", 8f, 48f)
+            manager.updateAppWidget(widgetId, views)
             return
         }
 
-        var index =
-            prefs.getInt(
-                KEY_INDEX_PREFIX + widgetId,
-                0
-            )
+        val index = prefs.getInt(KEY_INDEX_PREFIX + widgetId, 0).coerceIn(0, list.lastIndex)
+        val item = list[index]
+        val target = item.count.coerceAtLeast(1)
+        val current = prefs.getInt(countKeyFor(widgetId, item.id), 0).coerceIn(0, target)
+        val done = current >= target
 
-        index =
-            index.coerceIn(
-                0,
-                list.lastIndex
-            )
+        WidgetText.set(context, views, R.id.dhikr_category, categoryTitle(item.category), 11f, catW)
+        WidgetText.set(context, views, R.id.dhikr_position, "${index + 1} من ${list.size}", 10f, 60f)
+        WidgetText.set(context, views, R.id.dhikr_text, item.text, 14f, textW, maxLines = 4, lineSpacingDp = 4f)
+        WidgetText.set(context, views, R.id.dhikr_count, current.toString(), if (current >= 100) 15f else 18f, 48f)
+        WidgetText.set(context, views, R.id.dhikr_target, "من $target", 8f, 48f)
+        views.setContentDescription(R.id.dhikr_counter_area, "$current من $target")
 
-        val item =
-            list[index]
-
-        val target =
-            item.count.coerceAtLeast(1)
-
-        val countKey =
-            countKeyFor(
-                widgetId,
-                item.id
-            )
-
-        val current =
-            prefs.getInt(
-                countKey,
-                0
-            ).coerceIn(
-                0,
-                target
-            )
-
-        WidgetText.set(context, views, R.id.dhikr_category, item.category, 13f, catW)
-
-        WidgetText.set(context, views, R.id.dhikr_text, item.text, 15f, textW, maxLines = 5, lineSpacingDp = 3f)
-
-        WidgetText.set(context, views, R.id.dhikr_count, current.toString(), 24f, 60f)
-
-        WidgetText.set(context, views, R.id.dhikr_target, "من $target", 9f, textW)
-
-        views.setProgressBar(
-            R.id.dhikr_progress,
-            target,
-            current,
-            false
+        // بعد الاكتمال: العدّاد والشريط باللون الأخضر
+        views.setInt(
+            R.id.dhikr_counter_area, "setBackgroundResource",
+            if (done) R.drawable.widget_counter_done else R.drawable.widget_counter_gold
         )
+        views.setProgressBar(R.id.dhikr_progress, target, current, false)
 
-        views.setOnClickPendingIntent(
-            R.id.dhikr_next,
-            actionIntent(
-                context,
-                ACTION_NEXT,
-                widgetId
-            )
-        )
+        views.setOnClickPendingIntent(R.id.dhikr_next, actionIntent(context, ACTION_NEXT, widgetId))
+        views.setOnClickPendingIntent(R.id.dhikr_previous, actionIntent(context, ACTION_PREVIOUS, widgetId))
+        views.setOnClickPendingIntent(R.id.dhikr_reset, actionIntent(context, ACTION_RESET, widgetId))
+        views.setOnClickPendingIntent(R.id.dhikr_category, actionIntent(context, ACTION_CATEGORY, widgetId))
+        views.setOnClickPendingIntent(R.id.dhikr_counter_area, createIncrementIntent(context, widgetId))
+        // لمسة على نص الذكر تعدّ أيضًا (هدف أكبر للإصبع)
+        views.setOnClickPendingIntent(R.id.dhikr_text, createIncrementIntent(context, widgetId))
 
-        views.setOnClickPendingIntent(
-            R.id.dhikr_previous,
-            actionIntent(
-                context,
-                ACTION_PREVIOUS,
-                widgetId
-            )
-        )
+        manager.updateAppWidget(widgetId, views)
+    }
 
-        views.setOnClickPendingIntent(
-            R.id.dhikr_reset,
-            actionIntent(
-                context,
-                ACTION_RESET,
-                widgetId
-            )
-        )
-
-        views.setOnClickPendingIntent(
-            R.id.dhikr_category,
-            actionIntent(
-                context,
-                ACTION_CATEGORY,
-                widgetId
-            )
-        )
-
-        views.setOnClickPendingIntent(
-            R.id.dhikr_counter_area,
-            createIncrementIntent(
-                context,
-                widgetId
-            )
-        )
-
-        manager.updateAppWidget(
-            widgetId,
-            views
-        )
+    /** «أذكار الصباح» / «أذكار المساء» / «أذكار منوعة». */
+    private fun categoryTitle(category: String): String {
+        val c = category.trim()
+        return if (c.startsWith("أذكار") || c.startsWith("اذكار")) c else "أذكار $c"
     }
 
     /**

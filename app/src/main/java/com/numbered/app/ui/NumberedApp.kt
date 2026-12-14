@@ -75,12 +75,6 @@ private fun Tab.icon(): Int = when (this) {
     Tab.Live -> R.drawable.ic_nav_live_site
 }
 
-/** شعار القسم في الأعلى (مثل الموقع: البث المباشر يعرض شعار معدودات). */
-private fun Tab.headerLogo(): Int = when (this) {
-    Tab.Live -> R.drawable.logo_numbered
-    else -> icon()
-}
-
 @Composable
 fun NumberedApp(
     vm: MainViewModel,
@@ -198,15 +192,38 @@ private fun Header(tab: Tab) {
             contentAlignment = Alignment.Center
         ) {
             Crossfade(targetState = tab, label = "logo") { t ->
-                Image(
-                    painter = painterResource(t.headerLogo()),
-                    contentDescription = t.title,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxHeight().width(170.dp)
-                )
+                if (t == Tab.Live) {
+                    LiveHeaderMark()
+                } else {
+                    Image(
+                        painter = painterResource(t.icon()),
+                        contentDescription = t.title,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxHeight().width(170.dp)
+                    )
+                }
             }
         }
         HorizontalDivider(color = NColors.Border)
+    }
+}
+
+/** رأس قسم البث: أيقونة البث الحمراء يمينًا وكلمة «بث مباشر» يسارًا، بحجم صغير مكان الشعار. */
+@Composable
+private fun LiveHeaderMark() {
+    Row(
+        Modifier.fillMaxHeight(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AnimatedLiveIcon(34.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "بث مباشر",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = NColors.Text,
+            maxLines = 1
+        )
     }
 }
 

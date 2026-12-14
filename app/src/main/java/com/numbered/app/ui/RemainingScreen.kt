@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,8 @@ import com.sutstudio.numberedapp.R
 import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.Occasion
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import com.sutstudio.numberedapp.ShareImage
 
 /** الاسم كما يظهر في الموقع. */
 private fun displayName(name: String): String = when {
@@ -60,6 +63,7 @@ private fun shareName(name: String): String = when {
 @Composable
 fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -104,25 +108,44 @@ fun RemainingScreen(occasions: List<Occasion>, listState: LazyListState) {
                     TimeBox(seconds, "ثانية", Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = {
-                        shareText(
-                            context,
-                            "⏳ المتبقي على ${shareName(o.name)}:\n$days يوم و $hours ساعة و $minutes دقيقة.\n" +
-                                "نسأل الله أن يبلغنا إياها ونحن بصحة وعافية.\n\n🔗 ${Config.SITE_URL}"
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, NColors.Border)
-                ) {
-                    Icon(painterResource(R.drawable.ic_share), null, Modifier.size(18.dp), tint = NColors.Gold)
-                    Spacer(Modifier.size(8.dp))
-                    Text("مشاركة الموعد", color = NColors.Gold)
+                val caption = "⏳ المتبقي على ${shareName(o.name)}:\n$days يوم و $hours ساعة و $minutes دقيقة.\n" +
+                    "نسأل الله أن يبلغنا إياها ونحن بصحة وعافية.\n\n🔗 ${Config.SITE_URL}"
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ShareButton(R.drawable.ic_image, "مشاركة صورة", Modifier.weight(1f)) {
+                        scope.launch {
+                            ShareImage.shareRemaining(
+                                context,
+                                name = displayName(o.name),
+                                dateLine = "${o.hijriDate} - ${o.gregorianDate}",
+                                days = days,
+                                hours = hours,
+                                minutes = minutes,
+                                caption = caption
+                            )
+                        }
+                    }
+                    ShareButton(R.drawable.ic_share, "مشاركة نص", Modifier.weight(1f)) {
+                        shareText(context, caption)
+                    }
                 }
             }
         }
         item { BottomSpacer() }
+    }
+}
+
+@Composable
+private fun ShareButton(icon: Int, label: String, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, NColors.Border),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(18.dp), tint = NColors.Gold)
+        Spacer(Modifier.size(6.dp))
+        Text(label, color = NColors.Gold, maxLines = 1)
     }
 }
 

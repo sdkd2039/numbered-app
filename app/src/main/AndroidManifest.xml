@@ -51,10 +51,22 @@
             </intent-filter>
         </service>
 
+        <!-- مشاركة صور المتبقي والذكر -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <!-- ويدجت المتبقي -->
         <receiver
             android:name=".RemainingWidget"
-            android:exported="false">
+            android:exported="false"
+            android:label="@string/widget_remaining_name">
 
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -81,7 +93,8 @@
         <!-- ويدجت الذكر -->
         <receiver
             android:name=".DhikrWidget"
-            android:exported="false">
+            android:exported="false"
+            android:label="@string/widget_dhikr_name">
 
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -1,182 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<!--
+    ويدجت «المتبقي»: شعار القسم واسم المناسبة، ثم ثلاث خانات (يوم، ساعة، دقيقة)،
+    ثم شريط التقدم والتاريخ. النصوص تُرسم كصور بخط معدودات (WidgetText).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/remaining_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/widget_card_bg"
     android:layoutDirection="rtl"
-    android:background="@drawable/widget_bg_glass"
-    android:padding="10dp">
+    android:paddingStart="14dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
+        <!-- الرأس: الشعار يمينًا واسم المناسبة يسارًا -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center_vertical"
             android:layoutDirection="rtl"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:paddingBottom="7dp">
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/remaining_logo"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginStart="7dp"
-                android:background="@drawable/widget_logo_chip_bg"
-                android:padding="5dp"
+                android:layout_width="78dp"
+                android:layout_height="28dp"
                 android:contentDescription="المتبقي"
-                android:scaleType="centerInside"
-                android:src="@drawable/residual" />
+                android:scaleType="fitStart"
+                android:src="@drawable/widget_logo_remaining" />
 
-            <ImageView
-                android:id="@+id/remaining_event_name"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:scaleType="centerInside"
-                android:importantForAccessibility="no"
-                android:tint="#F5F8FF" />
+                android:layout_weight="1"
+                android:gravity="end|center_vertical"
+                android:orientation="vertical">
 
+                <ImageView
+                    android:id="@+id/remaining_caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:tint="#C5A880" />
+
+                <ImageView
+                    android:id="@+id/remaining_event_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:tint="#F8FAFC" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- العدّ: اليوم (ذهبي) ثم الساعة ثم الدقيقة -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:layout_weight="1"
             android:gravity="center"
             android:layoutDirection="rtl"
-            android:paddingBottom="7dp">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/remaining_days_box"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:orientation="vertical"
+                android:background="@drawable/widget_chip_gold"
                 android:gravity="center"
-                android:background="@drawable/widget_chip_glass"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:paddingStart="3dp"
-                android:paddingEnd="3dp">
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <ImageView
                     android:id="@+id/remaining_days"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:scaleType="centerInside"
                     android:importantForAccessibility="no"
-                    android:tint="#FFFFFF" />
+                    android:scaleType="centerInside"
+                    android:tint="#E8CDA0" />
 
                 <ImageView
-            android:id="@+id/remaining_days_label"
+                    android:id="@+id/remaining_days_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-            android:scaleType="centerInside"
-            android:importantForAccessibility="no"
-            android:tint="#91A2B8" />
-
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:tint="#C5A880" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/remaining_hours_box"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:orientation="vertical"
+                android:background="@drawable/widget_chip_dark"
                 android:gravity="center"
-                android:background="@drawable/widget_chip_glass"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:paddingStart="3dp"
-                android:paddingEnd="3dp">
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <ImageView
                     android:id="@+id/remaining_hours"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:scaleType="centerInside"
                     android:importantForAccessibility="no"
-                    android:tint="#FFFFFF" />
+                    android:scaleType="centerInside"
+                    android:tint="#F8FAFC" />
 
                 <ImageView
-            android:id="@+id/remaining_hours_label"
+                    android:id="@+id/remaining_hours_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-            android:scaleType="centerInside"
-            android:importantForAccessibility="no"
-            android:tint="#91A2B8" />
-
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:tint="#94A3B8" />
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/remaining_minutes_box"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="2dp"
-                android:orientation="vertical"
+                android:background="@drawable/widget_chip_dark"
                 android:gravity="center"
-                android:background="@drawable/widget_chip_glass"
-                android:paddingTop="5dp"
-                android:paddingBottom="5dp"
-                android:paddingStart="3dp"
-                android:paddingEnd="3dp">
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
 
                 <ImageView
                     android:id="@+id/remaining_minutes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:scaleType="centerInside"
                     android:importantForAccessibility="no"
-                    android:tint="#FFFFFF" />
+                    android:scaleType="centerInside"
+                    android:tint="#F8FAFC" />
 
                 <ImageView
-            android:id="@+id/remaining_minutes_label"
+                    android:id="@+id/remaining_minutes_label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-            android:scaleType="centerInside"
-            android:importantForAccessibility="no"
-            android:tint="#91A2B8" />
-
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:tint="#94A3B8" />
             </LinearLayout>
-
         </LinearLayout>
 
         <ProgressBar
             android:id="@+id/remaining_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_marginBottom="5dp"
+            android:layout_height="4dp"
+            android:indeterminate="false"
             android:max="100"
             android:progress="0"
-            android:indeterminate="false"
-            android:progressDrawable="@drawable/widget_progress_glass" />
+            android:progressDrawable="@drawable/widget_progress_gold" />
 
         <ImageView
             android:id="@+id/remaining_hijri_date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scaleType="centerInside"
+            android:layout_marginTop="5dp"
             android:importantForAccessibility="no"
-            android:tint="#718096" />
-
+            android:scaleType="centerInside"
+            android:tint="#94A3B8" />
     </LinearLayout>
-
 </FrameLayout>
