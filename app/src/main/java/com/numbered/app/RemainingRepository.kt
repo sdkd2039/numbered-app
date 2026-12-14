@@ -82,7 +82,24 @@ object RemainingRepository {
                 gregorianDate = if (greg.any { it in 'ء'..'ي' }) greg else arabicDate(millis),
                 gregorianMillis = millis
             )
-        }.sortedBy { it.gregorianMillis }
+        }.sortedBy { it.gregorianMillis }.let(::currentYearOnly)
+
+    /**
+     * مناسبات السنة الهجرية الحالية فقط: سنة أقرب مناسبة قادمة (الآن 1448 هـ / 2027 م).
+     * فلا تظهر مواعيد السنوات التالية حتى لو كانت في الشيت.
+     */
+    private fun currentYearOnly(items: List<RemainingItem>): List<RemainingItem> {
+        val now = System.currentTimeMillis()
+        val year = items.firstOrNull { it.gregorianMillis > now }?.let { hijriYear(it.hijriDate) } ?: return items
+        return items.filter { hijriYear(it.hijriDate).let { y -> y == null || y == year } }
+    }
+
+    private fun hijriYear(hijri: String): Int? {
+        val digits = hijri
+            .replace(Regex("[٠-٩]")) { (it.value[0] - '٠').toString() }
+            .replace(Regex("[۰-۹]")) { (it.value[0] - '۰').toString() }
+        return Regex("""\d{4}""").find(digits)?.value?.toIntOrNull()
+    }
 
     fun nextUpcoming(context: Context, nowMillis: Long): RemainingItem? =
         load(context).filter { it.gregorianMillis > nowMillis }.minByOrNull { it.gregorianMillis }
