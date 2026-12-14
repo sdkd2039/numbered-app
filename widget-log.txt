@@ -1,0 +1,283 @@
+12-14 18:24:51.714   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:51.714   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:52.076   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:52.076   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:52.275   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:52.275   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:52.282   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:52.282   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:53.001   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:53.001   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:54.623   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:54.624   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:57.351   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:57.351   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:57.824   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:57.824   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:24:57.865   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:24:57.865   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:25:05.282   483   504 I AppWidgetServiceImpl: Processing of handleUserUnlocked u0 took 12 ms
+12-14 18:25:05.396   483   515 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.appwidget.AppWidgetService
+12-14 18:25:05.396   483   515 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.appwidget.AppWidgetService took to complete: 0ms
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider} won't be persisted.
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider} won't be persisted.
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:09.385   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryAppWidgetProvider} won't be persisted.
+12-14 18:25:10.634   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider} won't be persisted.
+12-14 18:25:10.635   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider} won't be persisted.
+12-14 18:25:10.635   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:10.635   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-14 18:25:10.635   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:10.635   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryAppWidgetProvider} won't be persisted.
+12-14 18:25:10.676   483  4164 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appwidget.AppWidgetService
+12-14 18:25:10.676   483  4164 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appwidget.AppWidgetService took to complete: 0ms
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider} won't be persisted.
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider} won't be persisted.
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:11.082   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryAppWidgetProvider} won't be persisted.
+12-14 18:25:11.486   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider} won't be persisted.
+12-14 18:25:11.486   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider} won't be persisted.
+12-14 18:25:11.486   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:11.486   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-14 18:25:11.486   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:12.193   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider} won't be persisted.
+12-14 18:25:12.195   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider} won't be persisted.
+12-14 18:25:16.664   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider} won't be persisted.
+12-14 18:25:16.664   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.calendar/com.google.android.calendar.widgetmonth.MonthViewWidgetProvider} won't be persisted.
+12-14 18:25:26.632   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.widget.YtQuickActionsWidgetProvider} won't be persisted.
+12-14 18:25:26.632   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.widget.YtSearchWidgetProvider} won't be persisted.
+12-14 18:25:32.475   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.people.WidgetProviderPeoplePets} won't be persisted.
+12-14 18:25:32.475   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.WidgetProvider} won't be persisted.
+12-14 18:25:32.475   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:32.475   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.searchwidget.GoogleSearchWidgetProvider} won't be persisted.
+12-14 18:25:32.475   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:32.844   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.people.WidgetProviderPeoplePets} won't be persisted.
+12-14 18:25:32.844   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.widget.WidgetProvider} won't be persisted.
+12-14 18:25:33.775   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+12-14 18:25:33.861   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+12-14 18:25:36.639   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:25:36.677   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:25:36.879   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:25:36.879   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:25:38.733   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:25:38.786   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:25:38.807   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:38.807   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:39.141   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:25:39.141   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GoogleMailWidgetProvider} won't be persisted.
+12-14 18:25:39.141   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:25:39.141   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:25:43.777   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryAppWidgetProvider} won't be persisted.
+12-14 18:25:57.052   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:26:04.697   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.widget.screentime.ScreenTimeWidgetProviderReceiver_Receiver} won't be persisted.
+12-14 18:26:05.498   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.gm/com.google.android.gm.widget.GmailWidgetProvider} won't be persisted.
+12-14 18:26:16.298   483   540 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.sutstudio.numberedapp token=1 restoreSet=0
+12-14 18:26:16.440   483   740 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='com.sutstudio.numberedapp'}
+12-14 18:26:16.453   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp
+12-14 18:26:16.566   983   983 D CarrierSvcBindHelper: onPackageAdded: com.sutstudio.numberedapp
+12-14 18:26:16.598   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp
+12-14 18:26:16.638   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp
+12-14 18:26:16.684   983   983 D CarrierSvcBindHelper: onPackageModified: com.sutstudio.numberedapp
+12-14 18:26:16.686   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp
+12-14 18:26:16.781   483  1662 W BackupTransportManager: Package com.sutstudio.numberedapp enabled setting: 0
+12-14 18:26:16.801  1294  5387 I BlockstoreStorage: Clearing Blockstore Data for package com.sutstudio.numberedapp [CONTEXT service_id=258 ]
+12-14 18:26:17.667  5476  5476 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 18:26:17.748  5476  5476 I AndroidRuntime: Using default boot image
+12-14 18:26:17.748  5476  5476 I AndroidRuntime: Leaving lock profiling enabled
+12-14 18:26:18.178  1604  1604 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=13, reason=com.sutstudio.numberedapp is added]
+12-14 18:26:18.293  5476  5476 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
+12-14 18:26:18.391  5476  5476 D AndroidRuntime: Shutting down VM
+12-14 18:26:24.050   483   540 I AppsFilter: interaction: PackageSetting{b2475f9 com.sutstudio.numberedapp/10174} -> PackageSetting{20e493e com.google.android.googlequicksearchbox/10119} BLOCKED
+12-14 18:26:25.264   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.googlequicksearchbox.SearchWidgetProvider} won't be persisted.
+12-14 18:26:25.264   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider} won't be persisted.
+12-14 18:26:31.779  4484  4484 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:33.320  5630  5630 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:34.211  5653  5653 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:34.450  5670  5670 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:34.862  5687  5687 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:35.130  5715  5715 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:35.346  5734  5734 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:35.479  5752  5752 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:35.628  5770  5770 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:35.911  5788  5788 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.018  5805  5805 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.106  5822  5822 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.234  5839  5839 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.391  5856  5856 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.504  5873  5873 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.584  5891  5891 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.644  5908  5908 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:36.734  5925  5925 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:39.261   483   540 I AppsFilter: interaction: PackageSetting{b2475f9 com.sutstudio.numberedapp/10174} -> PackageSetting{13c9d36 com.google.android.apps.messaging/10112} BLOCKED
+12-14 18:26:39.261   483   540 I AppsFilter: interaction: PackageSetting{b2475f9 com.sutstudio.numberedapp/10174} -> PackageSetting{c799437 com.google.android.as/10117} BLOCKED
+12-14 18:26:40.714   483   872 I AppsFilter: interaction: PackageSetting{b2475f9 com.sutstudio.numberedapp/10174} -> PackageSetting{e670ecb com.google.android.settings.intelligence/10107} BLOCKED
+12-14 18:26:41.109   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryAppWidgetProvider} won't be persisted.
+12-14 18:26:45.088  6128  6128 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:45.168  6145  6145 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:45.255  6162  6162 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:45.330  6179  6179 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:45.397  6196  6196 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:49.925  6315  6315 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:50.060  6341  6341 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:50.193  6358  6358 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:26:53.332   483   515 I ActivityManager: Force stopping com.sutstudio.numberedapp appid=10174 user=-1: installPackageLI
+12-14 18:26:53.349   483   540 I PackageManager: Update package com.sutstudio.numberedapp code path from /data/app/~~ycGDH_IX7ltrngYgCHzEcw==/com.sutstudio.numberedapp-vfhiKbn5C_5lKms4LmymXw== to /data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==; Retain data and using new
+12-14 18:26:53.488   483   540 I ActivityManager: Force stopping com.sutstudio.numberedapp appid=10174 user=0: pkg removed
+12-14 18:26:53.536   483   740 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='com.sutstudio.numberedapp'}
+12-14 18:26:53.586   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp
+12-14 18:26:53.606   483   740 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='com.sutstudio.numberedapp'}
+12-14 18:26:53.690  1037  5954 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.sutstudio.numberedapp
+12-14 18:26:53.703   483   483 I Telecom : CarModeTracker: Package com.sutstudio.numberedapp is not tracked.: SSH.oR@AdU
+12-14 18:26:53.762   983   983 D CarrierSvcBindHelper: onPackageUpdateFinished: com.sutstudio.numberedapp
+12-14 18:26:53.762   983   983 D CarrierSvcBindHelper: onPackageModified: com.sutstudio.numberedapp
+12-14 18:26:53.877   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp
+12-14 18:26:53.886   483   483 W AlarmManager: Package com.sutstudio.numberedapp, uid 10174 lost permission to set exact alarms!
+12-14 18:26:53.910   483   537 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk
+12-14 18:26:53.941  1294  6313 W SQLiteLog: (28) double-quoted string literal: "com.sutstudio.numberedapp"
+12-14 18:26:54.001   483   540 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.sutstudio.numberedapp.test token=3 restoreSet=0
+12-14 18:26:54.061   483   740 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10175, mPackageName='com.sutstudio.numberedapp.test'}
+12-14 18:26:54.072   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp.test
+12-14 18:26:54.118   983   983 D CarrierSvcBindHelper: onPackageAdded: com.sutstudio.numberedapp.test
+12-14 18:26:54.135   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp.test
+12-14 18:26:54.163  1294  5952 I BlockstoreStorage: Clearing Blockstore Data for package com.sutstudio.numberedapp.test [CONTEXT service_id=258 ]
+12-14 18:26:54.190   483  1662 W BackupTransportManager: Package com.sutstudio.numberedapp.test enabled setting: 0
+12-14 18:26:54.191   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp.test
+12-14 18:26:54.234   983   983 D CarrierSvcBindHelper: onPackageModified: com.sutstudio.numberedapp.test
+12-14 18:26:54.246   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp.test
+12-14 18:26:54.308   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingWidget} won't be persisted.
+12-14 18:26:54.314  1037  5961 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.sutstudio.numberedapp.test
+12-14 18:26:54.315  1037  5954 I FontLog : Package com.sutstudio.numberedapp.test has no metadata [CONTEXT service_id=132 ]
+12-14 18:26:54.341   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingCounterWidget} won't be persisted.
+12-14 18:26:54.346   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingSquareWidget} won't be persisted.
+12-14 18:26:54.353   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrWidget} won't be persisted.
+12-14 18:26:54.363   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrSquareWidget} won't be persisted.
+12-14 18:26:54.363   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveWidget} won't be persisted.
+12-14 18:26:54.363   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveSquareWidget} won't be persisted.
+12-14 18:26:54.615  1604  1604 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=37, reason=com.sutstudio.numberedapp.test is added]
+12-14 18:26:54.997  6510  6510 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-14 18:26:55.075  6510  6510 I AndroidRuntime: Using default boot image
+12-14 18:26:55.075  6510  6510 I AndroidRuntime: Leaving lock profiling enabled
+12-14 18:26:55.306   483   537 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk
+12-14 18:26:55.582  6510  6510 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-14 18:26:55.609   483  1220 I ActivityManager: Force stopping com.sutstudio.numberedapp appid=10174 user=0: start instr
+12-14 18:26:55.635  6523  6523 I dio.numberedapp: Late-enabling -Xcheck:jni
+12-14 18:26:55.646   483   516 I ActivityManager: Start proc 6523:com.sutstudio.numberedapp/u0a174 for added application com.sutstudio.numberedapp
+12-14 18:26:55.755  6523  6523 I dio.numberedapp: Using CollectorTypeCC GC.
+12-14 18:26:55.756  6523  6523 W dio.numberedapp: Unexpected CPU variant for x86: x86_64.
+12-14 18:26:55.756  6523  6523 W dio.numberedapp: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-14 18:26:55.954  6523  6523 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.sutstudio.numberedapp]: x86_64, null instrumentation[com.sutstudio.numberedapp.test]: null, null
+12-14 18:26:56.145  6523  6523 W dio.numberedapp: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567])
+12-14 18:26:56.150  6523  6523 W dio.numberedapp: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567:/system/framework/android.test.mock.jar*4109917914])
+12-14 18:26:56.154  6523  6523 W ziparchive: Unable to open '/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.dm': No such file or directory
+12-14 18:26:56.154  6523  6523 W ziparchive: Unable to open '/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.dm': No such file or directory
+12-14 18:26:56.173  6523  6523 W ziparchive: Unable to open '/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.dm': No such file or directory
+12-14 18:26:56.187  6523  6523 W ziparchive: Unable to open '/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.dm': No such file or directory
+12-14 18:26:56.267   483   537 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk
+12-14 18:26:56.960  6523  6523 D nativeloader: Configuring classloader-namespace for other apk /system/framework/android.test.runner.jar:/system/framework/android.test.mock.jar:/system/framework/android.test.base.jar:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/lib/x86_64:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sutstudio.numberedapp
+12-14 18:26:56.973  6523  6523 V GraphicsEnvironment: ANGLE Developer option for 'com.sutstudio.numberedapp' set to: 'default'
+12-14 18:26:56.974  6523  6523 V GraphicsEnvironment: ANGLE GameManagerService for com.sutstudio.numberedapp: false
+12-14 18:26:56.984  6523  6523 D nativeloader: Configuring classloader-namespace for other apk /system/framework/android.test.mock.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/lib/x86_64, permitted_path=/data:/mnt/expand
+12-14 18:26:56.986  6523  6523 W dio.numberedapp: ClassLoaderContext shared library size mismatch. Expected=0, found=2 (PCL[] | PCL[]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]})
+12-14 18:26:56.987  6523  6523 D nativeloader: Configuring classloader-namespace for other apk /system/framework/android.test.runner.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/lib/x86_64, permitted_path=/data:/mnt/expand
+12-14 18:26:56.988  6523  6523 W dio.numberedapp: ClassLoaderContext shared library size mismatch. Expected=0, found=3 (PCL[] | PCL[]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]#PCL[/system/framework/android.test.runner.jar*2649186567]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]}};PCL[/system/framework/android.test.runner.jar*2649186567:/system/framework/android.test.mock.jar*4109917914:/system/framework/android.test.base.jar*2876549756:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk*1673614190:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes2.dex*2531469129:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes3.dex*3185562273:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk*1693276581:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes2.dex*4290563106:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes3.dex*3883059345:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes4.dex*2479715392:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes5.dex*1714100072:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes6.dex*2390835593:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes7.dex*674267884:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes8.dex*14863899:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes9.dex*4198504854])
+12-14 18:26:56.989  6523  6523 W dio.numberedapp: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]#PCL[/system/framework/android.test.runner.jar*2649186567]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]}};PCL[/system/framework/android.test.runner.jar*2649186567:/system/framework/android.test.mock.jar*4109917914:/system/framework/android.test.base.jar*2876549756:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk*1673614190:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes2.dex*2531469129:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes3.dex*3185562273:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk*1693276581:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes2.dex*4290563106:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes3.dex*3883059345:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes4.dex*2479715392:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes5.dex*1714100072:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes6.dex*2390835593:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes7.dex*674267884:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes8.dex*14863899:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes9.dex*4198504854])
+12-14 18:26:56.989  6523  6523 W dio.numberedapp: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2649186567:/system/framework/android.test.mock.jar*4109917914]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]#PCL[/system/framework/android.test.runner.jar*2649186567]{PCL[/system/framework/android.test.base.jar*2876549756]#PCL[/system/framework/android.test.mock.jar*4109917914]}};PCL[/system/framework/android.test.runner.jar*2649186567:/system/framework/android.test.mock.jar*4109917914:/system/framework/android.test.base.jar*2876549756:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk*1673614190:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes2.dex*2531469129:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!classes3.dex*3185562273:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk*1693276581:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes2.dex*4290563106:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes3.dex*3883059345:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes4.dex*2479715392:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes5.dex*1714100072:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes6.dex*2390835593:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes7.dex*674267884:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes8.dex*14863899:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!classes9.dex*4198504854])
+12-14 18:26:56.990  6523  6523 W ziparchive: Unable to open '/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.dm': No such file or directory
+12-14 18:26:56.990  6523  6523 W ziparchive: Unable to open '/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.dm': No such file or directory
+12-14 18:26:57.001  6523  6523 W ziparchive: Unable to open '/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.dm': No such file or directory
+12-14 18:26:57.001  6523  6523 W ziparchive: Unable to open '/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.dm': No such file or directory
+12-14 18:26:57.652  6523  6523 I AndroidJUnitRunner: newApplication com.sutstudio.numberedapp.NumberedApplication
+12-14 18:26:57.903  6523  6523 D OneSignal: [main] Calling deprecated initWithContext(context: com.sutstudio.numberedapp.NumberedApplication@d2b6148, appId: 93814662-e055-4f18-bff7-425b9612c207)
+12-14 18:26:58.097  6523  6546 I TestRequestBuilder: Scanning classpath to find tests in paths [/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk]
+12-14 18:26:58.098  6523  6546 W dio.numberedapp: Opening an oat file without a class loader. Are you using the deprecated DexFile APIs?
+12-14 18:26:58.339  6523  6546 I TestRunner: started: hosted(com.sutstudio.numberedapp.WidgetRenderTest)
+12-14 18:26:58.448   483  1578 I AppWidgetServiceImpl: Bound widget 2 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingWidget}}
+12-14 18:26:58.454  6523  6546 I WidgetRenderTest: host RemainingWidget bound=true label=المتبقي – حلقة cfg=null
+12-14 18:26:58.822   956   956 D MediaPlayerList: Name of package changed: com.sutstudio.numberedapp
+12-14 18:26:58.877   983   983 D CarrierSvcBindHelper: onPackageModified: com.sutstudio.numberedapp
+12-14 18:26:58.884   983   983 D ImsResolver: maybeAddedImsService, packageName: com.sutstudio.numberedapp
+12-14 18:26:59.246  6523  6557 I OneSignal: [DefaultDispatcher-worker-5] OneSignal: Crash logs stored at: /data/user/0/com.sutstudio.numberedapp/cache/onesignal/otel/crashes
+12-14 18:26:59.246  6523  6557 I OneSignal: [DefaultDispatcher-worker-5] OneSignal: Crash handler initialized — logs at: /data/user/0/com.sutstudio.numberedapp/cache/onesignal/otel/crashes
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingCounterWidget} won't be persisted.
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingSquareWidget} won't be persisted.
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrWidget} won't be persisted.
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrSquareWidget} won't be persisted.
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveWidget} won't be persisted.
+12-14 18:26:59.492   483   514 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveSquareWidget} won't be persisted.
+12-14 18:27:00.484  6523  6586 W dio.numberedapp: Long monitor contention with owner Firebase-Messaging-Init (6579) at com.google.android.gms.tasks.Task com.google.firebase.messaging.RequestDeduplicator.getOrStartGetTokenRequest(java.lang.String, com.google.firebase.messaging.RequestDeduplicator$GetTokenRequest)(RequestDeduplicator.java:77) waiters=0 in com.google.android.gms.tasks.Task com.google.firebase.messaging.RequestDeduplicator.getOrStartGetTokenRequest(java.lang.String, com.google.firebase.messaging.RequestDeduplicator$GetTokenRequest) for 1.027s
+12-14 18:27:01.532  6523  6523 D nativeloader: Configuring classloader-namespace for other apk . target_sdk_version=34, uses_libraries=, library_path=/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/lib/x86_64:/data/app/~~FmpKhWcjHKhHzYEAX7y4Uw==/com.sutstudio.numberedapp.test-CnlUgd59KeWgWmHnbUUF4A==/base.apk!/lib/x86_64:/data/app/~~5T7KttD-QO4EnHbDiyW9Gg==/com.sutstudio.numberedapp-ChD4dpd1e-arMUelbctl0Q==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sutstudio.numberedapp
+12-14 18:27:01.639   483   872 I AppWidgetServiceImpl: Bound widget 3 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingCounterWidget}}
+12-14 18:27:01.640  6523  6546 I WidgetRenderTest: host RemainingCounterWidget bound=true label=المتبقي – عدّاد cfg=null
+12-14 18:27:03.495  6523  6795 D ProfileInstaller: Installing profile for com.sutstudio.numberedapp
+12-14 18:27:04.789   483  1056 I AppWidgetServiceImpl: Bound widget 4 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.RemainingSquareWidget}}
+12-14 18:27:04.790  6523  6546 I WidgetRenderTest: host RemainingSquareWidget bound=true label=المتبقي cfg=null
+12-14 18:27:07.890   483   865 I AppWidgetServiceImpl: Bound widget 5 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrWidget}}
+12-14 18:27:07.891  6523  6546 I WidgetRenderTest: host DhikrWidget bound=true label=الذكر cfg=null
+12-14 18:27:11.152   483  2189 I AppWidgetServiceImpl: Bound widget 6 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.DhikrSquareWidget}}
+12-14 18:27:11.153  6523  6546 I WidgetRenderTest: host DhikrSquareWidget bound=true label=المسبحة الإلكترونية cfg=null
+12-14 18:27:14.206   483  1701 I AppWidgetServiceImpl: Bound widget 7 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveWidget}}
+12-14 18:27:14.207  6523  6546 I WidgetRenderTest: host LiveWidget bound=true label=البث المباشر cfg=null
+12-14 18:27:17.289   483  1701 I AppWidgetServiceImpl: Bound widget 8 to provider ProviderId{user:0, app:10174, cmp:ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveSquareWidget}}
+12-14 18:27:17.291  6523  6546 I WidgetRenderTest: host LiveSquareWidget bound=true label=البث المباشر – مربع cfg=ComponentInfo{com.sutstudio.numberedapp/com.sutstudio.numberedapp.LiveWidgetConfigActivity}
+12-14 18:27:19.419  7066  7066 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:19.666  7085  7085 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:19.818  7103  7103 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:19.907  7123  7123 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:19.965  7140  7140 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:20.410  6523  6546 I TestRunner: finished: hosted(com.sutstudio.numberedapp.WidgetRenderTest)
+12-14 18:27:20.417  6523  6546 I TestRunner: started: all(com.sutstudio.numberedapp.WidgetRenderTest)
+12-14 18:27:20.688  6523  6546 I WidgetRenderTest: stations=[Station(key=radio:إذاعة القرآن الكريم, name=إذاعة القرآن الكريم, radio=true, logo=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/HolyQuranRadio.png, thumb=null, url=https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8, channel=null), Station(key=radio:إذاعة نداء الإسلام, name=إذاعة نداء الإسلام, radio=true, logo=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/NidaaAl-IslamRadio.png, thumb=null, url=https://live.kwikmotion.com/sbrksanedaradiolive/ksanedaradio/chunks.m3u8, channel=null), Station(key=channel:قناة القرآن الكريم, name=قناة القرآن الكريم, radio=false, logo=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/HolyQuranChannel.png, thumb=https://i.ytimg.com/vi/IsJTAdC3-Jw/maxresdefault_live.jpg, url=, channel=LiveChannel(name=قناة القرآن الكريم, channelId=, videoId=IsJTAdC3-Jw, image=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/HolyQuranChannel.png, pageUrl=null)), Station(key=channel:قناة السنة النبوية, name=قناة السنة النبوية, radio=false, logo=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/SunnahChannel.png, thumb=https://i.ytimg.com/vi/IvsWLohtYoQ/maxresdefault_live.jpg, url=, channel=LiveChannel(name=قناة السنة النبوية, channelId=, videoId=IvsWLohtYoQ, image=https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/SunnahChannel.png, pageUrl=null))]
+12-14 18:27:21.015  6523  6523 I WidgetRenderTest: OK ring_340x160
+12-14 18:27:21.229  6523  6523 I WidgetRenderTest: OK counter_340x160
+12-14 18:27:21.375  6523  6523 I WidgetRenderTest: OK ring_300x130
+12-14 18:27:21.601  6523  6523 I WidgetRenderTest: OK counter_300x130
+12-14 18:27:21.979  6523  6523 I WidgetRenderTest: OK ring_380x190
+12-14 18:27:22.361  6523  6523 I WidgetRenderTest: OK counter_380x190
+12-14 18:27:22.422  6523  6523 I WidgetRenderTest: OK square_170
+12-14 18:27:22.486  6523  6523 I WidgetRenderTest: OK square_140
+12-14 18:27:22.911  6523  6523 I WidgetRenderTest: OK ring_tall
+12-14 18:27:23.093  6523  6523 I WidgetRenderTest: OK counter_tall
+12-14 18:27:23.218  6523  6523 I WidgetRenderTest: OK square_tall
+12-14 18:27:23.666  6523  6523 I WidgetRenderTest: OK tasbeeh_tall
+12-14 18:27:24.701  6523  6523 I WidgetRenderTest: OK tasbeeh_170
+12-14 18:27:24.907  6523  6523 I WidgetRenderTest: OK ring_moved
+12-14 18:27:24.976  6523  6523 I WidgetRenderTest: OK square_moved
+12-14 18:27:25.303  6523  6523 I WidgetRenderTest: OK ring_tall2
+12-14 18:27:25.518  6523  6523 I WidgetRenderTest: OK counter_tall2
+12-14 18:27:25.523  7269  7269 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:25.660  7287  7287 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:25.711  6523  6523 I WidgetRenderTest: OK live_sq_tall
+12-14 18:27:25.816  7304  7304 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:25.927  7323  7323 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-14 18:27:26.219  6523  6523 I WidgetRenderTest: OK live_tall
+12-14 18:27:26.526  6523  6523 I WidgetRenderTest: OK dhikr_tall
+12-14 18:27:26.777  6523  6523 I WidgetRenderTest: OK dhikr_350x260
+12-14 18:27:27.205  6523  6523 I WidgetRenderTest: OK dhikr_310x220
+12-14 18:27:27.306  6523  6523 I WidgetRenderTest: OK dhikr_sq_170
+12-14 18:27:28.125  6523  6523 I WidgetRenderTest: OK dhikr_after_taps
+12-14 18:27:28.298  6523  6523 I WidgetRenderTest: OK dhikr_cat_cycled
+12-14 18:27:28.298  6523  6546 I WidgetRenderTest: period=المساء times=(305, 710, 886)
+12-14 18:27:28.674  6523  6523 I WidgetRenderTest: OK live_350x180
+12-14 18:27:28.686  6523  6530 I dio.numberedapp: NativeAlloc concurrent copying GC freed 35176(2917KB) AllocSpace objects, 28(816KB) LOS objects, 49% free, 4352KB/8704KB, paused 30us,6us total 249.356ms
+12-14 18:27:29.083  6523  6523 I WidgetRenderTest: OK live_320x150
+12-14 18:27:29.390  6523  6523 I WidgetRenderTest: OK live_switched
+12-14 18:27:29.483  6523  6523 I WidgetRenderTest: OK live_sq_0
+12-14 18:27:29.552  6523  6523 I WidgetRenderTest: OK live_sq_1
+12-14 18:27:29.666  6523  6523 I WidgetRenderTest: OK live_sq_2
+12-14 18:27:29.765  6523  6523 I WidgetRenderTest: OK live_sq_3
+12-14 18:27:29.853  6523  6523 I WidgetRenderTest: OK preview_remaining_ring
+12-14 18:27:29.926  6523  6523 I WidgetRenderTest: OK preview_remaining_counter
+12-14 18:27:29.978  6523  6523 I WidgetRenderTest: OK preview_remaining_square
+12-14 18:27:30.071  6523  6523 I WidgetRenderTest: OK preview_dhikr
+12-14 18:27:30.099  6523  6523 I WidgetRenderTest: OK preview_dhikr_square
+12-14 18:27:30.260  6523  6523 I WidgetRenderTest: OK preview_live
+12-14 18:27:30.374  6523  6523 I WidgetRenderTest: OK preview_live_square
+12-14 18:27:30.375  6523  6546 I TestRunner: finished: all(com.sutstudio.numberedapp.WidgetRenderTest)
+12-14 18:27:30.407  6510  6510 I AndroidRuntime: VM exiting with result code 0.
+12-14 18:27:30.412   483   755 I ActivityManager: Force stopping com.sutstudio.numberedapp appid=10174 user=0: finished inst
+12-14 18:27:30.414   483   755 I ActivityManager: Killing 6523:com.sutstudio.numberedapp/u0a174 (adj 0): stop com.sutstudio.numberedapp due to finished inst
+12-14 18:27:30.466   483   755 V ActivityManager: Got obituary of 6523:com.sutstudio.numberedapp
