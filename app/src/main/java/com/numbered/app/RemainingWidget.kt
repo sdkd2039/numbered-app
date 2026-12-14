@@ -113,32 +113,32 @@ object RemainingWidgets {
         }
     }
 
-    /** يبني شكل الويدجت (يُستخدم أيضًا في اختبار الرسم). */
+    /** يبني شكل الويدجت لكل مقاس فعلي (يُستخدم أيضًا في اختبار الرسم). */
     fun buildViews(context: Context, style: Style, widgetId: Int, size: Pair<Float, Float>? = null): RemoteViews {
         val (defW, defH) = if (style == Style.SQUARE) 170f to 170f else 340f to 160f
-        val (w, h) = size ?: widgetSizeDp(context, widgetId, defW, defH)
+        val sizes = size?.let { listOf(it) } ?: widgetSizesDp(context, widgetId, defW, defH)
         val now = System.currentTimeMillis()
         val next = RemainingRepository.nextUpcoming(context, now)
         val prev = next?.let { RemainingRepository.previousEvent(context, it) }
         val state = State.of(next, prev, now)
-
-        val c = WidgetCanvas(context, w, h)
-        c.card()
-        when (style) {
-            Style.RING -> drawRing(c, state)
-            Style.COUNTER -> drawCounter(c, state)
-            Style.SQUARE -> drawSquare(c, state)
+        return responsiveViews(sizes) { w, h, budget ->
+            val c = WidgetCanvas(context, w, h, budget)
+            c.card()
+            when (style) {
+                Style.RING -> drawRing(c, state)
+                Style.COUNTER -> drawCounter(c, state)
+                Style.SQUARE -> drawSquare(c, state)
+            }
+            RemoteViews(context.packageName, R.layout.widget_canvas).apply {
+                setImageViewBitmap(R.id.widget_image, c.bitmap)
+                setContentDescription(
+                    R.id.widget_image,
+                    if (state.name.isEmpty()) "المتبقي"
+                    else "المتبقي على ${state.name}: ${state.days} يوم و ${state.hours} ساعة و ${state.minutes} دقيقة"
+                )
+                setOnClickPendingIntent(R.id.widget_root, openTabIntent(context, "remaining", 7100 + style.ordinal))
+            }
         }
-
-        val views = RemoteViews(context.packageName, R.layout.widget_canvas)
-        views.setImageViewBitmap(R.id.widget_image, c.bitmap)
-        views.setContentDescription(
-            R.id.widget_image,
-            if (state.name.isEmpty()) "المتبقي"
-            else "المتبقي على ${state.name}: ${state.days} يوم و ${state.hours} ساعة و ${state.minutes} دقيقة"
-        )
-        views.setOnClickPendingIntent(R.id.widget_root, openTabIntent(context, "remaining", 7100 + style.ordinal))
-        return views
     }
 
     /** ما يُعرض: اسم المناسبة والوقت المتبقي ونسبة التقدّم منذ المناسبة السابقة. */
@@ -180,84 +180,142 @@ object RemainingWidgets {
         c.canvas.restore()
     }
 
-    // ---------- الحلقة (عريض) ----------
+    // ---------- الحلقة ----------
+    // عريض: الحلقة يمينًا والنصوص يسارها. مرتفع: الاسم في الأعلى والحلقة والوقت في الوسط والتاريخ في الأسفل.
 
-    private fun drawRing(c: WidgetCanvas, st: State) = scaled(c, 360f, 160f) { W, H ->
+    private fun drawRing(c: WidgetCanvas, st: State) {
+        val tall = c.h / c.w > 0.62f
+        if (!tall) scaled(c, 360f, 160f) { W, H -> ringWide(c, st, W, H) }
+        else scaled(c, 300f, 230f) { W, H -> ringTall(c, st, W, H) }
+    }
+
+    private fun ringDays(c: WidgetCanvas, st: State, cx: Float, cy: Float, r: Float) {
+        c.ring(cx, cy, r, st.progress, width = (r * 0.11f).coerceIn(5f, 9f))
+        c.text(st.days.toString(), if (st.days >= 100) r * 0.56f else r * 0.68f, GOLD_L, cx, cy - r * 0.12f, Align.CENTER)
+        c.text("يوم", (r * 0.2f).coerceIn(11f, 15f), GOLD, cx, cy + r * 0.44f, Align.CENTER)
+    }
+
+    /** الساعات : الدقائق رقميًا، (cx, cy) منتصف الرقمين. */
+    private fun hoursMinutes(c: WidgetCanvas, st: State, cx: Float, cy: Float, size: Float) {
+        val gap = size * 1.15f
+        val hx = cx + gap
+        val mx = cx - gap
+        c.text(two(st.hours), size, TEXT, hx, cy, Align.CENTER)
+        c.text("ساعة", size * 0.3f, MUTED, hx, cy + size * 0.78f, Align.CENTER)
+        c.text(":", size * 0.8f, Color.argb(80, 255, 255, 255), cx, cy - size * 0.1f, Align.CENTER)
+        c.text(two(st.minutes), size, TEXT, mx, cy, Align.CENTER)
+        c.text("دقيقة", size * 0.3f, MUTED, mx, cy + size * 0.78f, Align.CENTER)
+    }
+
+    private fun ringWide(c: WidgetCanvas, st: State, W: Float, H: Float) {
         val r = min(H / 2f - 20f, 60f)
         val cx = W - 20f - r
         val cy = H / 2f
-        c.ring(cx, cy, r, st.progress, width = 7f)
-        c.text(st.days.toString(), if (st.days >= 100) r * 0.56f else r * 0.68f, GOLD_L, cx, cy - r * 0.12f, Align.CENTER)
-        c.text("يوم", 12f, GOLD, cx, cy + r * 0.44f, Align.CENTER)
-
+        ringDays(c, st, cx, cy, r)
         val right = cx - r - 22f
         val textW = right - 20f
         val logoW = if (W > 300f) c.logo(R.drawable.widget_logo_remaining, 20f + 72f, 16f, 18f, 0.6f) else 0f
-        val top = cy - 54f
         if (st.name.isEmpty()) {
             c.text("لا توجد مناسبة قادمة", 15f, TEXT, right, cy, maxWidth = textW)
-        } else {
-            c.text("المتبقي على", 11f, MUTED, right, top + 4f, maxWidth = textW - logoW)
-            c.text(st.name, 22f, TEXT, right, top + 30f, maxWidth = textW)
-            // الساعات والدقائق رقميًا
-            val hx = right - 24f
-            val mx = right - 92f
-            c.text(two(st.hours), 30f, TEXT, hx, cy + 18f, Align.CENTER)
-            c.text("ساعة", 9f, MUTED, hx, cy + 41f, Align.CENTER)
-            c.text(":", 24f, Color.argb(80, 255, 255, 255), (hx + mx) / 2f, cy + 15f, Align.CENTER)
-            c.text(two(st.minutes), 30f, TEXT, mx, cy + 18f, Align.CENTER)
-            c.text("دقيقة", 9f, MUTED, mx, cy + 41f, Align.CENTER)
-            c.text("${st.hijri}  ·  ${st.gregorian}", 9.5f, DIM, right, cy + 63f, maxWidth = textW)
+            return
         }
+        c.text("المتبقي على", 11f, MUTED, right, cy - 50f, maxWidth = textW - logoW)
+        c.text(st.name, 22f, TEXT, right, cy - 24f, maxWidth = textW)
+        hoursMinutes(c, st, right - 58f, cy + 18f, 30f)
+        c.text("${st.hijri}  ·  ${st.gregorian}", 9.5f, DIM, right, cy + 63f, maxWidth = textW)
     }
 
-    // ---------- العدّاد (عريض) ----------
-
-    private fun drawCounter(c: WidgetCanvas, st: State) = scaled(c, 360f, 160f) { W, H ->
+    private fun ringTall(c: WidgetCanvas, st: State, W: Float, H: Float) {
         val right = W - 22f
-        val left = 22f
-        val oy = (H - 160f) / 2f
-        val logoW = if (W > 300f) c.logo(R.drawable.widget_logo_remaining, left + 72f, oy + 16f, 18f, 0.6f) else 0f
+        c.logo(R.drawable.widget_logo_remaining, 22f + 72f, 18f, 18f, 0.6f)
         if (st.name.isEmpty()) {
             c.text("لا توجد مناسبة قادمة", 16f, TEXT, W / 2f, H / 2f, Align.CENTER)
-        } else {
-            c.text("المتبقي على ${st.name}", 13f, TEXT, right, oy + 28f, maxWidth = right - left - logoW - 10f)
-            val colW = (right - left) / 3f
-            val cols = listOf(
-                Triple(st.days.toString(), "يوم", true),
-                Triple(two(st.hours), "ساعة", false),
-                Triple(two(st.minutes), "دقيقة", false)
-            )
-            cols.forEachIndexed { i, (num, label, gold) ->
-                val ccx = right - colW * i - colW / 2f
-                c.text(num, if (num.length > 2) 36f else 44f, if (gold) GOLD_L else TEXT, ccx, oy + 78f, Align.CENTER, colW)
-                c.text(label, 11f, if (gold) GOLD else MUTED, ccx, oy + 110f, Align.CENTER)
-                if (i < 2) c.text(":", 28f, Color.argb(70, 255, 255, 255), right - colW * (i + 1), oy + 74f, Align.CENTER)
-            }
-            c.bar(left, oy + 128f, right, st.progress)
-            c.text(st.hijri, 9f, DIM, right, oy + 145f, maxWidth = colW * 1.5f)
-            c.text(st.gregorian, 9f, DIM, left, oy + 145f, Align.LEFT, colW * 1.5f)
+            return
         }
+        c.text("المتبقي على", 11f, MUTED, right, 26f, maxWidth = W - 130f)
+        c.text(st.name, 24f, TEXT, right, 54f, maxWidth = W - 44f)
+        // المنطقة الوسطى: الحلقة يمينًا والساعات والدقائق يسارها
+        val top = 76f
+        val bottom = H - 34f
+        val r = min((bottom - top) / 2f - 4f, W * 0.23f)
+        val cx = right - r
+        val cy = (top + bottom) / 2f
+        ringDays(c, st, cx, cy, r)
+        val leftCenter = (22f + (cx - r - 12f)) / 2f
+        hoursMinutes(c, st, leftCenter, cy - 6f, min(34f, (cx - r - 34f) / 3.4f))
+        c.text("${st.hijri}  ·  ${st.gregorian}", 10f, DIM, W / 2f, H - 18f, Align.CENTER, W - 44f)
+    }
+
+    // ---------- العدّاد ----------
+
+    private fun drawCounter(c: WidgetCanvas, st: State) {
+        val tall = c.h / c.w > 0.62f
+        if (!tall) scaled(c, 360f, 160f) { W, H -> counter(c, st, W, H, false) }
+        else scaled(c, 300f, 230f) { W, H -> counter(c, st, W, H, true) }
+    }
+
+    private fun counter(c: WidgetCanvas, st: State, W: Float, H: Float, tall: Boolean) {
+        val right = W - 22f
+        val left = 22f
+        val logoW = c.logo(R.drawable.widget_logo_remaining, left + 72f, 16f, 18f, 0.6f)
+        if (st.name.isEmpty()) {
+            c.text("لا توجد مناسبة قادمة", 16f, TEXT, W / 2f, H / 2f, Align.CENTER)
+            return
+        }
+        if (tall) {
+            c.text("المتبقي على", 11f, MUTED, right, 26f, maxWidth = right - left - logoW - 10f)
+            c.text(st.name, 22f, TEXT, right, 52f, maxWidth = right - left)
+        } else {
+            c.text("المتبقي على ${st.name}", 13f, TEXT, right, 27f, maxWidth = right - left - logoW - 10f)
+        }
+        val colW = (right - left) / 3f
+        val top = if (tall) 72f else 44f
+        val barY = H - 40f
+        val numSize = min(if (tall) 52f else 44f, (barY - top) * 0.5f)
+        val numY = top + (barY - top) * 0.42f
+        val cols = listOf(
+            Triple(st.days.toString(), "يوم", true),
+            Triple(two(st.hours), "ساعة", false),
+            Triple(two(st.minutes), "دقيقة", false)
+        )
+        cols.forEachIndexed { i, (num, label, gold) ->
+            val ccx = right - colW * i - colW / 2f
+            c.text(num, if (num.length > 2) numSize * 0.82f else numSize, if (gold) GOLD_L else TEXT, ccx, numY, Align.CENTER, colW)
+            c.text(label, 11f, if (gold) GOLD else MUTED, ccx, numY + numSize * 0.72f, Align.CENTER)
+            if (i < 2) c.text(":", numSize * 0.62f, Color.argb(70, 255, 255, 255), right - colW * (i + 1), numY - 4f, Align.CENTER)
+        }
+        c.bar(left, barY, right, st.progress)
+        c.text(st.hijri, 9.5f, DIM, right, H - 20f, maxWidth = colW * 1.5f)
+        c.text(st.gregorian, 9.5f, DIM, left, H - 20f, Align.LEFT, colW * 1.5f)
     }
 
     // ---------- المربع ----------
 
-    private fun drawSquare(c: WidgetCanvas, st: State) = scaled(c, 170f, 170f) { W, H ->
+    private fun drawSquare(c: WidgetCanvas, st: State) {
+        val ratio = c.h / c.w
+        val (bw, bh) = if (ratio > 1.2f) 170f to 230f else if (ratio < 0.8f) 230f to 170f else 170f to 170f
+        scaled(c, bw, bh) { W, H -> square(c, st, W, H) }
+    }
+
+    private fun square(c: WidgetCanvas, st: State, W: Float, H: Float) {
         val right = W - 16f
-        val oy = (H - 170f) / 2f
         if (st.name.isEmpty()) {
             c.text("لا توجد مناسبة", 14f, TEXT, W / 2f, H / 2f, Align.CENTER)
-        } else {
-            c.ring(32f, oy + 34f, 14f, st.progress, width = 4f)
-            c.text("المتبقي على", 9f, MUTED, right, oy + 24f, maxWidth = right - 56f)
-            c.text(st.name, 15f, TEXT, right, oy + 44f, maxWidth = right - 56f)
-            val num = st.days.toString()
-            val size = if (num.length >= 3) 46f else 54f
-            val numW = c.text(num, size, GOLD_L, right, oy + 96f)
-            c.text("يوم", 14f, GOLD, right - numW - 8f, oy + 108f, Align.RIGHT)
-            c.canvas.drawLine(16f, oy + 134f, right, oy + 134f, c.stroke(Color.argb(22, 255, 255, 255), 1f))
-            c.text("${two(st.hours)} ساعة  ·  ${two(st.minutes)} دقيقة", 10f, SOFT, right, oy + 151f, maxWidth = right - 16f)
+            return
         }
+        c.ring(32f, 34f, 14f, st.progress, width = 4f)
+        c.text("المتبقي على", 9f, MUTED, right, 24f, maxWidth = right - 56f)
+        c.text(st.name, 15f, TEXT, right, 44f, maxWidth = right - 56f)
+        // الأيام في منتصف المساحة بين الرأس والتذييل
+        val top = 58f
+        val bottom = H - 40f
+        val num = st.days.toString()
+        val size = min(if (num.length >= 3) 46f else 58f, (bottom - top) * 0.85f)
+        val cy = (top + bottom) / 2f
+        val numW = c.text(num, size, GOLD_L, right, cy)
+        c.text("يوم", 14f, GOLD, right - numW - 8f, cy + size * 0.22f, Align.RIGHT)
+        c.canvas.drawLine(16f, H - 36f, right, H - 36f, c.stroke(Color.argb(22, 255, 255, 255), 1f))
+        c.text("${two(st.hours)} ساعة  ·  ${two(st.minutes)} دقيقة", 10f, SOFT, right, H - 19f, maxWidth = right - 16f)
     }
 
     // ---------- التحديث ----------

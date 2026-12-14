@@ -20,17 +20,16 @@ defaultConfig {
         buildConfig true
     }
 
-    // Release signing is read from environment variables that Codemagic injects
-    // from the keystore configured under Teams > Code signing identities.
-    // Nothing secret is stored in this repository.
+    // توقيع نسخة الإصدار من متغيرات البيئة: Codemagic (CM_*) أو GitHub Actions (ANDROID_*).
+    // لا يُحفظ أي سر في المستودع.
     signingConfigs {
         release {
-            def keystorePath = System.getenv("CM_KEYSTORE_PATH")
+            def keystorePath = System.getenv("CM_KEYSTORE_PATH") ?: System.getenv("ANDROID_KEYSTORE_PATH")
             if (keystorePath) {
                 storeFile file(keystorePath)
-                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("CM_KEY_ALIAS")
-                keyPassword System.getenv("CM_KEY_PASSWORD")
+                storePassword System.getenv("CM_KEYSTORE_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CM_KEY_ALIAS") ?: System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("CM_KEY_PASSWORD") ?: System.getenv("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
             }
         }
     }
@@ -39,7 +38,7 @@ defaultConfig {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (System.getenv("CM_KEYSTORE_PATH")) {
+            if (System.getenv("CM_KEYSTORE_PATH") || System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
             }
         }

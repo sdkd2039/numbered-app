@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ويدجت «الذكر» (مربع): الفئة في الأعلى، بداية الذكر (لمسة = التالي)، والعدّاد (لمسة = تسبيحة) -->
+<!-- المسبحة الإلكترونية: لمس الذكر في الأعلى يبدّله، أي مكان آخر = تسبيحة، والزر الصغير أسفل اليسار = تصفير -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -18,16 +18,9 @@
         <FrameLayout
             android:id="@+id/dhikr_category"
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:background="@drawable/widget_zone"
-            android:contentDescription="تغيير الفئة" />
-
-        <FrameLayout
-            android:id="@+id/dhikr_text"
-            android:layout_width="match_parent"
-            android:layout_height="24dp"
-            android:background="@drawable/widget_zone"
-            android:contentDescription="الذكر التالي" />
+            android:contentDescription="تغيير الذكر" />
 
         <FrameLayout
             android:id="@+id/dhikr_counter"
@@ -35,6 +28,15 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:background="@drawable/widget_zone"
-            android:contentDescription="تسبيحة" />
+            android:contentDescription="تسبيحة">
+
+            <FrameLayout
+                android:id="@+id/dhikr_reset"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_gravity="bottom|left"
+                android:background="@drawable/widget_zone"
+                android:contentDescription="تصفير" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

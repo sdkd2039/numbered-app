@@ -51,6 +51,11 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** يُرسل من الويدجت لفتح قسم معيّن: remaining / dhikr / live. */
         const val EXTRA_OPEN_TAB = "open_tab"
+
+        /** تشغيل إذاعة مباشرة من الويدجت. */
+        const val EXTRA_RADIO_URL = "radio_url"
+        const val EXTRA_RADIO_NAME = "radio_name"
+        const val EXTRA_RADIO_LOGO = "radio_logo"
     }
 
     /** فتح القسم المطلوب من الويدجت. يعيد true إذا كان الفتح من ويدجت. */
@@ -62,6 +67,14 @@ class MainActivity : ComponentActivity() {
             else -> return false
         }
         vm.setTab(tab)
+        intent?.getStringExtra(EXTRA_RADIO_URL)?.let { url ->
+            val name = intent.getStringExtra(EXTRA_RADIO_NAME).orEmpty()
+            val logo = intent.getStringExtra(EXTRA_RADIO_LOGO)?.takeIf { it.isNotBlank() }
+            vm.player.playLive(
+                com.sutstudio.numberedapp.player.PlayItem("radio:$url", name, "بث مباشر", url, isLive = true, artworkUrl = logo)
+            )
+            intent.removeExtra(EXTRA_RADIO_URL)
+        }
         intent?.removeExtra(EXTRA_OPEN_TAB)
         return true
     }

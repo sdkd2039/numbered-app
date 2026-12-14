@@ -61,6 +61,15 @@ abstract class DhikrBaseWidget : AppWidgetProvider() {
         }
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        if (square) {
+            // المربع: المسبحة الإلكترونية
+            when (action) {
+                DhikrWidgets.ACTION_INCREMENT -> Tasbeeh.tap(context, id)
+                DhikrWidgets.ACTION_CATEGORY -> Tasbeeh.nextPhrase(context, id)
+                DhikrWidgets.ACTION_RESET -> Tasbeeh.reset(context, id)
+            }
+            return
+        }
         when (action) {
             DhikrWidgets.ACTION_INCREMENT -> DhikrWidgets.increment(context, square, id, this)
             DhikrWidgets.ACTION_NEXT -> DhikrWidgets.move(context, square, id, 1)
@@ -268,7 +277,7 @@ object DhikrWidgets {
         }
     }
 
-    private fun action(context: Context, square: Boolean, action: String, id: Int): PendingIntent {
+    fun action(context: Context, square: Boolean, action: String, id: Int): PendingIntent {
         val cls = if (square) DhikrSquareWidget::class.java else DhikrWidget::class.java
         val intent = Intent(context, cls).apply {
             this.action = action
@@ -282,31 +291,26 @@ object DhikrWidgets {
 
     private val ORDER_OF_ACTIONS = listOf(ACTION_INCREMENT, ACTION_NEXT, ACTION_PREVIOUS, ACTION_RESET, ACTION_CATEGORY)
 
-    /** يبني شكل الويدجت (يُستخدم أيضًا في اختبار الرسم). */
+    /** يبني شكل الويدجت لكل مقاس فعلي (يُستخدم أيضًا في اختبار الرسم). */
     fun buildViews(context: Context, square: Boolean, id: Int, size: Pair<Float, Float>? = null): RemoteViews {
+        if (square) return Tasbeeh.buildViews(context, id, size)
         val s = snapshot(context, id)
-        val (w, h) = size ?: if (square) widgetSizeDp(context, id, 170f, 170f) else widgetSizeDp(context, id, 340f, 250f)
-        val c = WidgetCanvas(context, w, h)
-        c.card()
-        if (square) drawSquare(c, s) else drawBig(c, s)
-
-        val views = RemoteViews(context.packageName, if (square) R.layout.widget_dhikr_square else R.layout.widget_dhikr)
-        views.setImageViewBitmap(R.id.dhikr_image, c.bitmap)
-        views.setContentDescription(
-            R.id.dhikr_image,
-            "أذكار ${s.category}: ${s.item?.text.orEmpty()} — ${s.count} من ${s.target}"
-        )
-        views.setOnClickPendingIntent(R.id.dhikr_category, action(context, square, ACTION_CATEGORY, id))
-        views.setOnClickPendingIntent(R.id.dhikr_counter, action(context, square, ACTION_INCREMENT, id))
-        if (square) {
-            views.setOnClickPendingIntent(R.id.dhikr_text, action(context, true, ACTION_NEXT, id))
-        } else {
-            views.setOnClickPendingIntent(R.id.dhikr_text, action(context, false, ACTION_INCREMENT, id))
-            views.setOnClickPendingIntent(R.id.dhikr_next, action(context, false, ACTION_NEXT, id))
-            views.setOnClickPendingIntent(R.id.dhikr_previous, action(context, false, ACTION_PREVIOUS, id))
-            views.setOnClickPendingIntent(R.id.dhikr_reset, action(context, false, ACTION_RESET, id))
+        val sizes = size?.let { listOf(it) } ?: widgetSizesDp(context, id, 340f, 250f)
+        return responsiveViews(sizes) { w, h, budget ->
+            val c = WidgetCanvas(context, w, h, budget)
+            c.card()
+            drawBig(c, s)
+            RemoteViews(context.packageName, R.layout.widget_dhikr).apply {
+                setImageViewBitmap(R.id.dhikr_image, c.bitmap)
+                setContentDescription(R.id.dhikr_image, "أذكار ${s.category}: ${s.item?.text.orEmpty()} — ${s.count} من ${s.target}")
+                setOnClickPendingIntent(R.id.dhikr_category, action(context, false, ACTION_CATEGORY, id))
+                setOnClickPendingIntent(R.id.dhikr_counter, action(context, false, ACTION_INCREMENT, id))
+                setOnClickPendingIntent(R.id.dhikr_text, action(context, false, ACTION_INCREMENT, id))
+                setOnClickPendingIntent(R.id.dhikr_next, action(context, false, ACTION_NEXT, id))
+                setOnClickPendingIntent(R.id.dhikr_previous, action(context, false, ACTION_PREVIOUS, id))
+                setOnClickPendingIntent(R.id.dhikr_reset, action(context, false, ACTION_RESET, id))
+            }
         }
-        return views
     }
 
     // ---------- الرسم ----------
@@ -388,34 +392,5 @@ object DhikrWidgets {
         c.circleButton(cx - 92f, cy, 20f)
         c.chevron(cx - 92f, cy, pointRight = false, color = TEXT)
         c.text("التالي", 8.5f, DIM, cx - 92f, cy + 31f, Align.CENTER)
-    }
-
-    private fun drawSquare(c: WidgetCanvas, s: Snapshot) {
-        val w = c.w
-        val h = c.h
-        val pad = 14f
-        val right = w - pad
-        val logoW = c.logo(R.drawable.widget_logo_dhikr, right, 10f, 24f, 0.95f)
-        c.text(s.category, 12f, GOLD, right - logoW - 6f, 22f, maxWidth = w - 2 * pad - logoW - 50f)
-        if (s.items.isNotEmpty()) c.text("${s.index + 1} من ${s.items.size}", 9.5f, MUTED, pad, 22f, Align.LEFT)
-        val snippet = s.item?.text?.let { firstWords(it) } ?: ""
-        c.text(snippet, 11f, if (s.done) WidgetColors.alpha(SOFT, 0.6f) else SOFT, w / 2f, 47f, Align.CENTER, w - 2 * pad)
-        val top = 62f
-        val bottom = h - 22f
-        val r = min(40f, (bottom - top) / 2f - 3f).coerceAtLeast(18f)
-        counter(c, s, w / 2f, (top + bottom) / 2f, r, if (r > 30f) 6f else 4.5f)
-        segments(c, pad + 4f, right - 4f, h - 15f, s, dots = true)
-    }
-
-    /** بداية الذكر لسطر واحد. */
-    private fun firstWords(text: String): String {
-        val words = text.replace("\n", " ").split(" ").filter { it.isNotBlank() }
-        val sb = StringBuilder()
-        for (word in words) {
-            if (sb.length + word.length > 26) break
-            if (sb.isNotEmpty()) sb.append(' ')
-            sb.append(word)
-        }
-        return if (sb.length < text.trim().length) sb.toString().trimEnd('،', ',') + "…" else sb.toString()
     }
 }

@@ -103,16 +103,19 @@ object LiveWidgets {
         val name: String,
         val radio: Boolean,
         val logo: String,
-        val thumb: String?
+        val thumb: String?,
+        val url: String = "",
+        val channel: com.sutstudio.numberedapp.data.LiveChannel? = null
     )
 
     fun stations(context: Context): List<Station> {
         val lineup = LiveResolver(context).cachedLineup()
-        val radios = lineup.radios.map { Station("radio:${it.name}", it.name, true, it.logo, null) }
+        val radios = lineup.radios.map { Station("radio:${it.name}", it.name, true, it.logo, null, url = it.url) }
         val channels = lineup.channels.map {
             Station(
                 "channel:${it.name}", it.name, false, it.image.orEmpty(),
-                it.videoId.takeIf { v -> v.isNotBlank() }?.let { v -> "https://i.ytimg.com/vi/$v/maxresdefault_live.jpg" }
+                it.videoId.takeIf { v -> v.isNotBlank() }?.let { v -> "https://i.ytimg.com/vi/$v/maxresdefault_live.jpg" },
+                channel = it
             )
         }
         return radios + channels
@@ -262,38 +265,69 @@ object LiveWidgets {
         )
     }
 
+    /** الضغط على محطة: القناة تُفتح مباشرة في شاشة المشاهدة، والإذاعة تبدأ التشغيل في قسم البث. */
+    private fun openStation(context: Context, s: Station?): PendingIntent {
+        if (s == null) return openTabIntent(context, "live", 7300)
+        val code = 7400 + (s.key.hashCode() and 0xFFF)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val ch = s.channel
+        if (!s.radio && ch != null) {
+            val intent = LiveActivity.intent(context, ch).apply {
+                action = "com.sutstudio.numberedapp.WATCH_" + s.key.hashCode()
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            return PendingIntent.getActivity(context, code, intent, flags)
+        }
+        if (s.radio && s.url.isNotBlank()) {
+            val intent = Intent(context, MainActivity::class.java).apply {
+                action = "com.sutstudio.numberedapp.PLAY_" + s.key.hashCode()
+                putExtra(MainActivity.EXTRA_OPEN_TAB, "live")
+                putExtra(MainActivity.EXTRA_RADIO_URL, s.url)
+                putExtra(MainActivity.EXTRA_RADIO_NAME, s.name)
+                putExtra(MainActivity.EXTRA_RADIO_LOGO, s.logo)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            return PendingIntent.getActivity(context, code, intent, flags)
+        }
+        return openTabIntent(context, "live", 7300)
+    }
+
     /** يبني شكل الويدجت (يُستخدم أيضًا في اختبار الرسم). */
     fun buildViews(context: Context, square: Boolean, id: Int, size: Pair<Float, Float>? = null): RemoteViews {
         val all = stations(context)
         val open = openTabIntent(context, "live", 7300)
         return if (square) {
-            val (w, h) = size ?: widgetSizeDp(context, id, 170f, 170f)
             val key = chosenStation(context, id)
             val station = all.firstOrNull { it.key == key } ?: all.firstOrNull { !it.radio } ?: all.firstOrNull()
-            val c = WidgetCanvas(context, w, h)
-            drawSquare(context, c, station)
-            RemoteViews(context.packageName, R.layout.widget_canvas).apply {
-                setImageViewBitmap(R.id.widget_image, c.bitmap)
-                setContentDescription(R.id.widget_image, "بث مباشر: ${station?.name.orEmpty()}")
-                setOnClickPendingIntent(R.id.widget_root, open)
+            val sizes = size?.let { listOf(it) } ?: widgetSizesDp(context, id, 170f, 170f)
+            responsiveViews(sizes) { w, h, budget ->
+                val c = WidgetCanvas(context, w, h, budget)
+                drawSquare(context, c, station)
+                RemoteViews(context.packageName, R.layout.widget_canvas).apply {
+                    setImageViewBitmap(R.id.widget_image, c.bitmap)
+                    setContentDescription(R.id.widget_image, "بث مباشر: ${station?.name.orEmpty()}")
+                    setOnClickPendingIntent(R.id.widget_root, openStation(context, station))
+                }
             }
         } else {
-            val (w, h) = size ?: widgetSizeDp(context, id, 340f, 170f)
             val radios = all.filter { it.radio }
             val channels = all.filter { !it.radio }
             val p = prefs(context)
             val radio = radios.getOrNull(p.getInt("radio_$id", 0) % radios.size.coerceAtLeast(1))
             val channel = channels.getOrNull(p.getInt("channel_$id", 0) % channels.size.coerceAtLeast(1))
-            val c = WidgetCanvas(context, w, h)
-            drawWide(context, c, radio, channel, radios.size > 1, channels.size > 1)
-            RemoteViews(context.packageName, R.layout.widget_live).apply {
-                setImageViewBitmap(R.id.live_image, c.bitmap)
-                setContentDescription(R.id.live_image, "بث مباشر: ${radio?.name.orEmpty()}، ${channel?.name.orEmpty()}")
-                setOnClickPendingIntent(R.id.live_header, open)
-                setOnClickPendingIntent(R.id.live_radio, open)
-                setOnClickPendingIntent(R.id.live_channel, open)
-                setOnClickPendingIntent(R.id.live_radio_switch, switchIntent(context, id, true))
-                setOnClickPendingIntent(R.id.live_channel_switch, switchIntent(context, id, false))
+            val sizes = size?.let { listOf(it) } ?: widgetSizesDp(context, id, 340f, 170f)
+            responsiveViews(sizes) { w, h, budget ->
+                val c = WidgetCanvas(context, w, h, budget)
+                drawWide(context, c, radio, channel, radios.size > 1, channels.size > 1)
+                RemoteViews(context.packageName, R.layout.widget_live).apply {
+                    setImageViewBitmap(R.id.live_image, c.bitmap)
+                    setContentDescription(R.id.live_image, "بث مباشر: ${radio?.name.orEmpty()}، ${channel?.name.orEmpty()}")
+                    setOnClickPendingIntent(R.id.live_header, open)
+                    setOnClickPendingIntent(R.id.live_radio, openStation(context, radio))
+                    setOnClickPendingIntent(R.id.live_channel, openStation(context, channel))
+                    setOnClickPendingIntent(R.id.live_radio_switch, switchIntent(context, id, true))
+                    setOnClickPendingIntent(R.id.live_channel_switch, switchIntent(context, id, false))
+                }
             }
         }
     }
@@ -307,9 +341,9 @@ object LiveWidgets {
 
     /** زر صغير للتنقل بين المحطات (أعلى يسار البطاقة). */
     private fun switchButton(c: WidgetCanvas, cx: Float, cy: Float, onImage: Boolean) {
-        c.canvas.drawCircle(cx, cy, 12f, c.fill(if (onImage) Color.argb(150, 10, 13, 18) else Color.argb(18, 255, 255, 255)))
-        c.canvas.drawCircle(cx, cy, 12f, c.stroke(Color.argb(50, 255, 255, 255), 1f))
-        c.chevron(cx, cy, pointRight = false, color = TEXT, size = 4.5f, width = 1.8f)
+        c.canvas.drawCircle(cx, cy, 15f, c.fill(if (onImage) Color.argb(170, 10, 13, 18) else Color.argb(22, 255, 255, 255)))
+        c.canvas.drawCircle(cx, cy, 15f, c.stroke(Color.argb(60, 255, 255, 255), 1f))
+        c.chevron(cx, cy, pointRight = false, color = TEXT, size = 5.5f, width = 2f)
     }
 
     /** شعار المحطة بزوايا دائرية، أو مربع ذهبي فيه أيقونة البث إن لم يتوفر. */
@@ -332,7 +366,13 @@ object LiveWidgets {
         val right = w - 18f
         c.liveIcon(right - 14f, 25f, 0.8f)
         c.text("بث مباشر", 15f, TEXT, right - 34f, 25f)
-        c.text("معدودات", 10f, DIM, 18f, 25f, Align.LEFT)
+        val logo = WidgetCanvas.loadResource(context, R.drawable.widget_logo_numbered)
+        if (logo != null) {
+            val lh = 20f
+            val lw = lh * logo.width / logo.height
+            c.canvas.drawBitmap(logo, null, RectF(18f, 25f - lh / 2f, 18f + lw, 25f + lh / 2f),
+                android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = 200 })
+        }
 
         val top = 46f
         val bottom = h - 12f
@@ -342,13 +382,17 @@ object LiveWidgets {
         // الإذاعة (يمين)
         val rr = RectF(mid + 5f, top, right, bottom)
         tileBg(c, rr)
-        val logo = (tileH - 62f).coerceIn(26f, 64f)
-        logoBox(context, c, radio, RectF(rr.centerX() - logo / 2f, top + 10f, rr.centerX() + logo / 2f, top + 10f + logo), circle = false)
-        c.text(radio?.name ?: "لا توجد إذاعة", 12f, TEXT, rr.centerX(), top + 10f + logo + 14f, Align.CENTER, rr.width() - 16f)
+        // الشعار والاسم في منتصف المساحة فوق سطر «مباشر»
+        val areaTop = top + 8f
+        val areaBottom = bottom - 34f
+        val rl = min(rr.width() * 0.5f, areaBottom - areaTop - 30f).coerceIn(26f, 96f)
+        val blockTop = areaTop + ((areaBottom - areaTop) - (rl + 28f)) / 2f
+        logoBox(context, c, radio, RectF(rr.centerX() - rl / 2f, blockTop, rr.centerX() + rl / 2f, blockTop + rl), circle = false)
+        c.text(radio?.name ?: "لا توجد إذاعة", 12.5f, TEXT, rr.centerX(), blockTop + rl + 16f, Align.CENTER, rr.width() - 16f)
         c.canvas.drawCircle(rr.right - 16f, bottom - 17f, 3f, c.fill(RED))
         c.text("مباشر", 10f, RED, rr.right - 24f, bottom - 17f)
         c.playButton(rr.left + 22f, bottom - 18f, 12f)
-        if (moreRadios) switchButton(c, rr.left + 18f, top + 18f, onImage = false)
+        if (moreRadios) switchButton(c, rr.left + 20f, top + 20f, onImage = false)
 
         // القناة (يسار) بصورة البث
         val cr = RectF(18f, top, mid - 5f, bottom)
@@ -358,14 +402,15 @@ object LiveWidgets {
             c.canvas.drawRoundRect(cr, 18f, 18f, c.stroke(Color.argb(34, 255, 255, 255), 1f))
         } else {
             tileBg(c, cr)
-            val l = (tileH - 62f).coerceIn(26f, 64f)
-            logoBox(context, c, channel, RectF(cr.centerX() - l / 2f, top + 10f, cr.centerX() + l / 2f, top + 10f + l), circle = true)
+            val l = min(cr.width() * 0.5f, tileH - 80f).coerceIn(26f, 96f)
+            val lt = top + (tileH - 44f - l) / 2f
+            logoBox(context, c, channel, RectF(cr.centerX() - l / 2f, lt, cr.centerX() + l / 2f, lt + l), circle = true)
         }
         c.liveBadge(cr.right - 10f, top + 17f)
         logoBox(context, c, channel, RectF(cr.right - 38f, bottom - 38f, cr.right - 10f, bottom - 10f), circle = true)
         c.text(channel?.name ?: "لا توجد قناة", 11.5f, TEXT, cr.right - 44f, bottom - 24f, maxWidth = cr.width() - 80f)
         c.playButton(cr.left + 22f, bottom - 24f, 12f)
-        if (moreChannels) switchButton(c, cr.left + 18f, top + 18f, onImage = thumb != null)
+        if (moreChannels) switchButton(c, cr.left + 20f, top + 20f, onImage = thumb != null)
     }
 
     private fun drawSquare(context: Context, c: WidgetCanvas, s: Station?) {
