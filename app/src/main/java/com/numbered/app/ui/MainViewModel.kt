@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sutstudio.numberedapp.BuildConfig
-import com.sutstudio.numberedapp.RemainingWidget
+import com.sutstudio.numberedapp.RemainingWidgets
 import com.sutstudio.numberedapp.data.AppUpdate
 import com.sutstudio.numberedapp.data.LiveChannel
 import com.sutstudio.numberedapp.data.LiveLineup
@@ -134,7 +134,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val fresh = repo.fetchOccasions()
             if (fresh.isNotEmpty() && fresh != _occasions.value) {
                 _occasions.value = fresh
-                RemainingWidget.refreshAll(getApplication<Application>())
+                RemainingWidgets.refreshAll(getApplication<Application>())
             }
         } catch (_: Exception) {
         }

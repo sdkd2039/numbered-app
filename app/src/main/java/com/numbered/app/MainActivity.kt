@@ -48,12 +48,38 @@ class MainActivity : ComponentActivity() {
             else if (action != null) Toast.makeText(this, "يلزم إذن التخزين لحفظ الملف", Toast.LENGTH_SHORT).show()
         }
 
+    companion object {
+        /** يُرسل من الويدجت لفتح قسم معيّن: remaining / dhikr / live. */
+        const val EXTRA_OPEN_TAB = "open_tab"
+    }
+
+    /** فتح القسم المطلوب من الويدجت. يعيد true إذا كان الفتح من ويدجت. */
+    private fun openTabFrom(intent: android.content.Intent?): Boolean {
+        val tab = when (intent?.getStringExtra(EXTRA_OPEN_TAB)) {
+            "remaining" -> com.sutstudio.numberedapp.ui.Tab.Remaining
+            "dhikr" -> com.sutstudio.numberedapp.ui.Tab.Dhikr
+            "live" -> com.sutstudio.numberedapp.ui.Tab.Live
+            else -> return false
+        }
+        vm.setTab(tab)
+        intent?.removeExtra(EXTRA_OPEN_TAB)
+        return true
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openTabFrom(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        // من الويدجت: نفتح القسم مباشرة بدون المقدمة
+        val fromWidget = savedInstanceState == null && openTabFrom(intent)
 
         setContent {
             NumberedTheme {
@@ -62,7 +88,8 @@ class MainActivity : ComponentActivity() {
                         vm = vm,
                         fullscreen = fullscreen,
                         onDownload = ::download,
-                        onDownloadImage = ::downloadImage
+                        onDownloadImage = ::downloadImage,
+                        showIntroAtStart = !fromWidget
                     )
                 }
             }
@@ -76,8 +103,9 @@ class MainActivity : ComponentActivity() {
         vm.onResume()
         // تحديث الويدجت عند فتح التطبيق (يضمن رسمها بالتصميم الحالي بعد أي تحديث)
         try {
-            RemainingWidget.refreshAll(this)
-            DhikrWidget().refreshAll(this)
+            RemainingWidgets.refreshAll(this)
+            DhikrWidgets.refreshAll(this)
+            LiveWidgets.refreshAll(this)
         } catch (_: Exception) {
         }
     }

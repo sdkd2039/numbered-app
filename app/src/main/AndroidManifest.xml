@@ -64,55 +64,139 @@
                 android:resource="@xml/share_paths" />
         </provider>
 
-        <!-- ويدجت المتبقي -->
+        <!-- ويدجت المتبقي: حلقة (عريض)، عدّاد (عريض)، مربع -->
         <receiver
             android:name=".RemainingWidget"
             android:exported="false"
-            android:label="@string/widget_remaining_name">
-
+            android:label="@string/widget_remaining_ring_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-
-                <!-- تغيير التاريخ -->
-                <action android:name="android.intent.action.DATE_CHANGED" />
-
-                <!-- تغيير ساعة الجهاز -->
-                <action android:name="android.intent.action.TIME_SET" />
-
-                <!-- تغيير المنطقة الزمنية -->
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-
-                <!-- تحديث الويدجت الخاص بنا -->
-                <action android:name="com.sutstudio.numberedapp.action.REMAINING_REFRESH" />
                 <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- تغيير التاريخ أو الساعة أو المنطقة الزمنية -->
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
-
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_remaining_info" />
-
         </receiver>
 
-        <!-- ويدجت الذكر -->
+        <receiver
+            android:name=".RemainingCounterWidget"
+            android:exported="false"
+            android:label="@string/widget_remaining_counter_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- تغيير التاريخ أو الساعة أو المنطقة الزمنية -->
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_remaining_counter_info" />
+        </receiver>
+
+        <receiver
+            android:name=".RemainingSquareWidget"
+            android:exported="false"
+            android:label="@string/widget_remaining_square_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- تغيير التاريخ أو الساعة أو المنطقة الزمنية -->
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_remaining_square_info" />
+        </receiver>
+
+        <!-- ويدجت الذكر: كبير ومربع -->
         <receiver
             android:name=".DhikrWidget"
             android:exported="false"
             android:label="@string/widget_dhikr_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_dhikr_info" />
+        </receiver>
 
+        <receiver
+            android:name=".DhikrSquareWidget"
+            android:exported="false"
+            android:label="@string/widget_dhikr_square_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_dhikr_square_info" />
+        </receiver>
+
+        <!-- ويدجت البث المباشر: عريض ومربع (يُختار له إذاعة أو قناة) -->
+        <receiver
+            android:name=".LiveWidget"
+            android:exported="false"
+            android:label="@string/widget_live_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
-
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_dhikr_info" />
-
+                android:resource="@xml/widget_live_info" />
         </receiver>
+
+        <receiver
+            android:name=".LiveSquareWidget"
+            android:exported="false"
+            android:label="@string/widget_live_square_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- بعد تحديث التطبيق أو إعادة تشغيل الجهاز -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_live_square_info" />
+        </receiver>
+
+        <activity
+            android:name=".LiveWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
     </application>
 
