@@ -113,7 +113,7 @@ fun NumberedApp(
     }
 
     // مقدمة التطبيق مرة عند كل فتح
-    var showIntro by rememberSaveable { mutableStateOf(showIntroAtStart) }
+    var showIntro by rememberSaveable { mutableStateOf(showIntroAtStart && com.sutstudio.numberedapp.AppSettings.showIntro(context)) }
 
     // زر الرجوع: من أي قسم إلى «تلاوات» أولًا، ثم الخروج
     BackHandler(enabled = tab != Tab.Telawat) { vm.selectTab(Tab.Telawat) }
@@ -203,6 +203,14 @@ private fun Header(tab: Tab) {
                         modifier = Modifier.fillMaxHeight().width(170.dp)
                     )
                 }
+            }
+            // الإعدادات (يسار الرأس)
+            val context = LocalContext.current
+            IconButton(
+                onClick = { context.startActivity(android.content.Intent(context, com.sutstudio.numberedapp.SettingsActivity::class.java)) },
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                Icon(painterResource(com.sutstudio.numberedapp.R.drawable.ic_settings), "الإعدادات", tint = NColors.Muted, modifier = Modifier.size(22.dp))
             }
         }
         HorizontalDivider(color = NColors.Border)

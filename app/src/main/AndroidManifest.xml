@@ -38,6 +38,12 @@
             </intent-filter>
         </activity>
 
+        <!-- الإعدادات -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Numbered" />
+
         <!-- شاشة مشاهدة البث المباشر (يوتيوب) -->
         <activity
             android:name=".LiveActivity"

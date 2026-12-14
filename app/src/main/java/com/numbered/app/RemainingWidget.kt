@@ -196,12 +196,9 @@ object RemainingWidgets {
             fun of(item: RemainingItem?, prev: RemainingItem?, now: Long, hasPrev: Boolean, hasNext: Boolean): State {
                 if (item == null) return State("", 0, 0, 0, 0f, false, false)
                 val left = (item.gregorianMillis - now).coerceAtLeast(0L)
-                // بداية العدّ: المناسبة السابقة، وإن لم توجد نفترض 120 يومًا قبل المناسبة
-                // (وإن كانت السابقة لم تأتِ بعد، نحسب التقدّم على سنة كاملة)
-                val start = prev?.gregorianMillis?.takeIf { it < item.gregorianMillis && it <= now }
-                    ?: if (prev != null && prev.gregorianMillis > now) item.gregorianMillis - 365 * DAY
-                    else item.gregorianMillis - 120 * DAY
-                val progress = ((now - start).toFloat() / (item.gregorianMillis - start)).coerceIn(0f, 1f)
+                // نسبة ثابتة لكل المناسبات: كلما اقتربت المناسبة امتلأت (على مدى سنة)،
+                // فلا تتقدّم وترجع عند التنقل بين المناسبات
+                val progress = (1f - left.toFloat() / (365 * DAY)).coerceIn(0.02f, 1f)
                 return State(
                     displayName(item.name), left / DAY, (left % DAY) / HOUR, (left % HOUR) / MINUTE,
                     progress, hasPrev, hasNext
@@ -249,10 +246,9 @@ object RemainingWidgets {
         c.text("لا توجد مناسبة قادمة", 16f, TEXT, W / 2f, H / 2f, Align.CENTER)
     }
 
-    private fun logo(c: WidgetCanvas, left: Float, top: Float, height: Float) {
-        val bmp = WidgetCanvas.loadResource(c.context, R.drawable.widget_logo_remaining) ?: return
-        val w = height * bmp.width / bmp.height
-        c.logo(R.drawable.widget_logo_remaining, left + w, top, height, 0.85f)
+    /** شعار المتبقي، طرفه الأيمن عند right. */
+    private fun logoRight(c: WidgetCanvas, right: Float, top: Float, height: Float) {
+        c.logo(R.drawable.widget_logo_remaining, right, top, height, 0.9f)
     }
 
     private fun ringDays(c: WidgetCanvas, st: State, cx: Float, cy: Float, r: Float) {
@@ -262,59 +258,49 @@ object RemainingWidgets {
     }
 
     // ---------- الحلقة ----------
-    // الشعار أعلى اليسار، والسهمان أسفل اليسار، والحلقة يمينًا، والاسم والوقت بينهما.
+    // شعار المتبقي أعلى اليمين، اسم المناسبة والوقت تحته، والحلقة يسارًا، والسهمان أسفل اليسار.
 
     private fun drawRing(c: WidgetCanvas, st: State) {
-        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> ringWide(c, st, W, H) }
-        else scaled(c, 300f, 230f) { W, H -> ringTall(c, st, W, H) }
+        if (c.h / c.w <= 0.6f) scaled(c, 360f, 160f) { W, H -> ring(c, st, W, H) }
+        else scaled(c, 300f, 220f) { W, H -> ring(c, st, W, H) }
     }
 
-    private fun ringWide(c: WidgetCanvas, st: State, W: Float, H: Float) {
-        logo(c, 22f, 16f, 22f)
-        if (st.name.isEmpty()) return empty(c, W, H)
-        val r = min(H / 2f - 16f, 62f)
-        val cx = W - 20f - r
-        val cy = H / 2f
-        ringDays(c, st, cx, cy, r)
-        val right = cx - r - 22f
-        val textW = right - 22f
-        c.text("المتبقي على", 11f, MUTED, right, cy - 30f, maxWidth = textW)
-        c.text(st.name, 23f, TEXT, right, cy - 4f, maxWidth = textW)
-        c.text(timeLine(st), 13f, SOFT, right, cy + 26f, maxWidth = right - 100f)
-    }
-
-    private fun ringTall(c: WidgetCanvas, st: State, W: Float, H: Float) {
-        logo(c, 22f, 18f, 22f)
-        if (st.name.isEmpty()) return empty(c, W, H)
+    private fun ring(c: WidgetCanvas, st: State, W: Float, H: Float) {
         val right = W - 22f
-        c.text("المتبقي على", 11f, MUTED, right, 28f, maxWidth = W - 140f)
-        c.text(st.name, 24f, TEXT, right, 56f, maxWidth = W - 44f)
-        val top = 80f
-        val bottom = H - 48f
-        val r = min((bottom - top) / 2f, W * 0.3f)
-        ringDays(c, st, W / 2f, (top + bottom) / 2f, r)
-        c.text(timeLine(st), 13f, SOFT, right, H - 28f, maxWidth = W - 130f)
+        logoRight(c, right, 18f, 22f)
+        if (st.name.isEmpty()) return empty(c, W, H)
+        // الحلقة يسارًا فوق السهمين
+        val areaTop = 14f
+        val areaBottom = H - 58f
+        val r = min((areaBottom - areaTop) / 2f, W * 0.2f).coerceAtLeast(30f)
+        val cx = 24f + r
+        val cy = (areaTop + areaBottom) / 2f + 4f
+        ringDays(c, st, cx, cy, r)
+        // النصوص يمينًا
+        val textW = right - (cx + r + 18f)
+        val mid = (54f + H - 18f) / 2f
+        c.text(st.name, 24f, TEXT, right, mid - 16f, maxWidth = textW)
+        c.text(timeLine(st), 13.5f, SOFT, right, mid + 16f, maxWidth = textW)
     }
 
     // ---------- العدّاد ----------
 
     private fun drawCounter(c: WidgetCanvas, st: State) {
-        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> counter(c, st, W, H) }
-        else scaled(c, 300f, 230f) { W, H -> counter(c, st, W, H) }
+        if (c.h / c.w <= 0.6f) scaled(c, 360f, 160f) { W, H -> counter(c, st, W, H) }
+        else scaled(c, 300f, 220f) { W, H -> counter(c, st, W, H) }
     }
 
     private fun counter(c: WidgetCanvas, st: State, W: Float, H: Float) {
-        logo(c, 22f, 16f, 22f)
-        if (st.name.isEmpty()) return empty(c, W, H)
         val right = W - 22f
         val left = 22f
-        c.text("المتبقي على ${st.name}", 14f, TEXT, right, 27f, maxWidth = (right - left) * 0.62f)
+        logoRight(c, right, 16f, 22f)
+        if (st.name.isEmpty()) return empty(c, W, H)
+        c.text(st.name, 15f, GOLD_L, left, 27f, Align.LEFT, (right - left) * 0.6f)
         val colW = (right - left) / 3f
-        val top = 44f
+        val top = 46f
         val bottom = H - 50f
-        val numSize = min(64f, (bottom - top) * 0.5f)
-        // الأرقام وأسماؤها في منتصف المساحة
-        val numY = (top + bottom) / 2f - numSize * 0.3f
+        val numSize = min(58f, (bottom - top) * 0.62f)
+        val numY = (top + bottom) / 2f - numSize * 0.22f
         val cols = listOf(
             Triple(st.days.toString(), "يوم", true),
             Triple(two(st.hours), "ساعة", false),
@@ -323,10 +309,9 @@ object RemainingWidgets {
         cols.forEachIndexed { i, (num, label, gold) ->
             val ccx = right - colW * i - colW / 2f
             c.text(num, if (num.length > 2) numSize * 0.82f else numSize, if (gold) GOLD_L else TEXT, ccx, numY, Align.CENTER, colW)
-            c.text(label, 11f, if (gold) GOLD else MUTED, ccx, numY + numSize * 0.68f, Align.CENTER)
-            if (i < 2) c.text(":", numSize * 0.6f, Color.argb(70, 255, 255, 255), right - colW * (i + 1), numY - 3f, Align.CENTER)
+            c.text(label, 11f, if (gold) GOLD else MUTED, ccx, numY + numSize * 0.66f, Align.CENTER)
+            if (i < 2) c.text(":", numSize * 0.55f, Color.argb(70, 255, 255, 255), right - colW * (i + 1), numY - 3f, Align.CENTER)
         }
-        c.bar(left + 100f, H - 30f, right, st.progress)
     }
 
     // ---------- المربع ----------
@@ -338,15 +323,19 @@ object RemainingWidgets {
     }
 
     private fun square(c: WidgetCanvas, st: State, W: Float, H: Float) {
-        logo(c, 14f, 12f, 18f)
-        if (st.name.isEmpty()) return empty(c, W, H)
         val right = W - 16f
-        c.text(st.name, 15f, TEXT, right, 46f, maxWidth = right - 16f)
+        logoRight(c, right, 12f, 18f)
+        if (st.name.isEmpty()) return empty(c, W, H)
+        c.ring(30f, 28f, 12f, st.progress, width = 3.5f)
         val num = st.days.toString()
         val size = if (num.length >= 3) 48f else 58f
-        val cy = 46f + (H - 46f - 56f) / 2f + 10f
-        val numW = c.text(num, size, GOLD_L, right, cy)
-        c.text("يوم", 14f, GOLD, right - numW - 8f, cy + size * 0.22f, Align.RIGHT)
+        val cy = 38f + (H - 38f - 52f) / 2f
+        c.text(st.name, 14f, TEXT, W / 2f, cy - size * 0.62f, Align.CENTER, W - 32f)
+        val numW = c.measure(num, size)
+        val unitW = c.measure("يوم", 14f)
+        val startRight = W / 2f + (numW + 6f + unitW) / 2f
+        c.text(num, size, GOLD_L, startRight, cy + 6f)
+        c.text("يوم", 14f, GOLD, startRight - numW - 6f, cy + 6f + size * 0.22f)
         c.text("${two(st.hours)} س · ${two(st.minutes)} د", 10.5f, SOFT, right, H - 22f, maxWidth = right - 100f)
     }
 
