@@ -58,7 +58,21 @@ abstract class RemainingBaseWidget : AppWidgetProvider() {
                 RemainingWidgets.scheduleNext(context)
                 RemainingWidgets.syncSheetIfStale(context, this)
             }
+            RemainingWidgets.ACTION_NEXT, RemainingWidgets.ACTION_PREV -> {
+                val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+                if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    RemainingWidgets.move(context, id, if (intent.action == RemainingWidgets.ACTION_NEXT) 1 else -1)
+                    RemainingWidgets.update(context, style, id)
+                }
+            }
         }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        val edit = context.getSharedPreferences("remaining_widget", Context.MODE_PRIVATE).edit()
+        appWidgetIds.forEach { edit.remove("index_$it") }
+        edit.apply()
     }
 }
 
@@ -79,6 +93,8 @@ object RemainingWidgets {
     enum class Style { RING, COUNTER, SQUARE }
 
     const val ACTION_REFRESH = "com.sutstudio.numberedapp.action.REMAINING_REFRESH"
+    const val ACTION_NEXT = "com.sutstudio.numberedapp.action.REMAINING_NEXT"
+    const val ACTION_PREV = "com.sutstudio.numberedapp.action.REMAINING_PREV"
     private const val PREFS = "remaining_widget"
     private const val KEY_LAST_SYNC = "last_sheet_sync"
     private const val SYNC_INTERVAL = 6 * 60 * 60_000L
@@ -113,14 +129,40 @@ object RemainingWidgets {
         }
     }
 
+    /** المناسبات القادمة مرتبة (الأقرب أولًا). */
+    private fun upcoming(context: Context, now: Long): List<RemainingItem> =
+        RemainingRepository.load(context).filter { it.gregorianMillis > now }.sortedBy { it.gregorianMillis }
+
+    /** التنقل بين المناسبات بالسهمين (0 = الأقرب). */
+    fun move(context: Context, id: Int, delta: Int) {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val count = upcoming(context, System.currentTimeMillis()).size
+        val i = (p.getInt("index_$id", 0) + delta).coerceIn(0, (count - 1).coerceAtLeast(0))
+        p.edit().putInt("index_$id", i).apply()
+    }
+
+    private fun arrowIntent(context: Context, style: Style, id: Int, next: Boolean): PendingIntent {
+        val intent = Intent(context, classOf(style)).apply {
+            action = if (next) ACTION_NEXT else ACTION_PREV
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        }
+        return PendingIntent.getBroadcast(
+            context, id * 4 + if (next) 1 else 2, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     /** يبني شكل الويدجت لكل مقاس فعلي (يُستخدم أيضًا في اختبار الرسم). */
     fun buildViews(context: Context, style: Style, widgetId: Int, size: Pair<Float, Float>? = null): RemoteViews {
         val (defW, defH) = if (style == Style.SQUARE) 170f to 170f else 340f to 160f
         val sizes = size?.let { listOf(it) } ?: widgetSizesDp(context, widgetId, defW, defH)
         val now = System.currentTimeMillis()
-        val next = RemainingRepository.nextUpcoming(context, now)
-        val prev = next?.let { RemainingRepository.previousEvent(context, it) }
-        val state = State.of(next, prev, now, RemainingRepository.load(context))
+        val list = upcoming(context, now)
+        val index = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("index_$widgetId", 0).coerceIn(0, (list.size - 1).coerceAtLeast(0))
+        val item = list.getOrNull(index)
+        val prev = if (index > 0) list[index - 1] else item?.let { RemainingRepository.previousEvent(context, it) }
+        val state = State.of(item, prev, now, hasPrev = index > 0, hasNext = index < list.size - 1)
         return responsiveViews(sizes) { w, h, budget ->
             val c = WidgetCanvas(context, w, h, budget)
             c.card()
@@ -129,7 +171,8 @@ object RemainingWidgets {
                 Style.COUNTER -> drawCounter(c, state)
                 Style.SQUARE -> drawSquare(c, state)
             }
-            RemoteViews(context.packageName, R.layout.widget_canvas).apply {
+            arrows(c, state)
+            RemoteViews(context.packageName, R.layout.widget_remaining).apply {
                 setImageViewBitmap(R.id.widget_image, c.bitmap)
                 setContentDescription(
                     R.id.widget_image,
@@ -137,31 +180,28 @@ object RemainingWidgets {
                     else "المتبقي على ${state.name}: ${state.days} يوم و ${state.hours} ساعة و ${state.minutes} دقيقة"
                 )
                 setOnClickPendingIntent(R.id.widget_root, openTabIntent(context, "remaining", 7100 + style.ordinal))
+                setOnClickPendingIntent(R.id.remaining_next, arrowIntent(context, style, widgetId, true))
+                setOnClickPendingIntent(R.id.remaining_prev, arrowIntent(context, style, widgetId, false))
             }
         }
     }
 
-    /** ما يُعرض: اسم المناسبة والوقت المتبقي ونسبة التقدّم منذ المناسبة السابقة. */
+    /** ما يُعرض: المناسبة المختارة والوقت المتبقي لها ونسبة التقدّم. */
     private class State(
-        val name: String, val hijri: String, val gregorian: String,
+        val name: String,
         val days: Long, val hours: Long, val minutes: Long, val progress: Float,
-        /** المناسبات التالية بعد الأقرب: الاسم والتاريخ الهجري وعدد الأيام. */
-        val later: List<Triple<String, String, Long>> = emptyList()
+        val hasPrev: Boolean, val hasNext: Boolean
     ) {
         companion object {
-            fun of(next: RemainingItem?, prev: RemainingItem?, now: Long, all: List<RemainingItem> = emptyList()): State {
-                if (next == null) return State("", "", "", 0, 0, 0, 0f)
-                val later = all.filter { it.gregorianMillis > next.gregorianMillis }
-                    .sortedBy { it.gregorianMillis }
-                    .take(4)
-                    .map { Triple(displayName(it.name), it.hijriDate, (it.gregorianMillis - now) / DAY) }
-                val left = (next.gregorianMillis - now).coerceAtLeast(0L)
+            fun of(item: RemainingItem?, prev: RemainingItem?, now: Long, hasPrev: Boolean, hasNext: Boolean): State {
+                if (item == null) return State("", 0, 0, 0, 0f, false, false)
+                val left = (item.gregorianMillis - now).coerceAtLeast(0L)
                 // بداية العدّ: المناسبة السابقة، وإن لم توجد نفترض 120 يومًا قبل المناسبة
-                val start = prev?.gregorianMillis?.takeIf { it < next.gregorianMillis } ?: (next.gregorianMillis - 120 * DAY)
-                val progress = ((now - start).toFloat() / (next.gregorianMillis - start)).coerceIn(0f, 1f)
+                val start = prev?.gregorianMillis?.takeIf { it < item.gregorianMillis } ?: (item.gregorianMillis - 120 * DAY)
+                val progress = ((now - start).toFloat() / (item.gregorianMillis - start)).coerceIn(0f, 1f)
                 return State(
-                    displayName(next.name), next.hijriDate, next.gregorianDate,
-                    left / DAY, (left % DAY) / HOUR, (left % HOUR) / MINUTE, progress, later
+                    displayName(item.name), left / DAY, (left % DAY) / HOUR, (left % HOUR) / MINUTE,
+                    progress, hasPrev, hasNext
                 )
             }
         }
@@ -186,19 +226,18 @@ object RemainingWidgets {
         c.canvas.restore()
     }
 
-    // ---------- الحلقة ----------
-    // عريض قصير: الحلقة يمينًا والنصوص يسارها.
-    // مرتفع: المناسبة الأقرب في الأعلى (النصوص يمينًا والحلقة يسارًا)، وتحتها قائمة المناسبات التالية.
-
-    private fun drawRing(c: WidgetCanvas, st: State) {
-        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> ringWide(c, st, W, H) }
-        else scaled(c, 300f, 230f) { W, H -> ringTall(c, st, W, H) }
-    }
-
-    private fun ringDays(c: WidgetCanvas, st: State, cx: Float, cy: Float, r: Float) {
-        c.ring(cx, cy, r, st.progress, width = (r * 0.11f).coerceIn(5f, 9f))
-        c.text(st.days.toString(), if (st.days >= 100) r * 0.56f else r * 0.68f, GOLD_L, cx, cy - r * 0.12f, Align.CENTER)
-        c.text("يوم", (r * 0.22f).coerceIn(10f, 15f), GOLD, cx, cy + r * 0.44f, Align.CENTER)
+    /**
+     * السهمان أسفل اليسار بمقاس ثابت (بالـ dp الحقيقي) ليطابقا مناطق اللمس في widget_remaining:
+     * «<» المناسبة التالية، «>» السابقة (الأقرب).
+     */
+    private fun arrows(c: WidgetCanvas, st: State) {
+        val cy = c.h - 30f
+        listOf(Triple(30f, false, st.hasNext), Triple(74f, true, st.hasPrev)).forEach { (cx, right, enabled) ->
+            val a = if (enabled) 1f else 0.3f
+            c.canvas.drawCircle(cx, cy, 15f, c.fill(Color.argb((20 * a).toInt(), 255, 255, 255)))
+            c.canvas.drawCircle(cx, cy, 15f, c.stroke(Color.argb((48 * a).toInt(), 255, 255, 255), 1f))
+            c.chevron(cx, cy, pointRight = right, color = WidgetColors.alpha(GOLD_L, a), size = 5f, width = 2f)
+        }
     }
 
     private fun timeLine(st: State) = "${two(st.hours)} ساعة  ·  ${two(st.minutes)} دقيقة"
@@ -207,71 +246,71 @@ object RemainingWidgets {
         c.text("لا توجد مناسبة قادمة", 16f, TEXT, W / 2f, H / 2f, Align.CENTER)
     }
 
+    private fun logo(c: WidgetCanvas, left: Float, top: Float, height: Float) {
+        val bmp = WidgetCanvas.loadResource(c.context, R.drawable.widget_logo_remaining) ?: return
+        val w = height * bmp.width / bmp.height
+        c.logo(R.drawable.widget_logo_remaining, left + w, top, height, 0.85f)
+    }
+
+    private fun ringDays(c: WidgetCanvas, st: State, cx: Float, cy: Float, r: Float) {
+        c.ring(cx, cy, r, st.progress, width = (r * 0.11f).coerceIn(5f, 9f))
+        c.text(st.days.toString(), if (st.days >= 100) r * 0.56f else r * 0.68f, GOLD_L, cx, cy - r * 0.12f, Align.CENTER)
+        c.text("يوم", (r * 0.22f).coerceIn(10f, 15f), GOLD, cx, cy + r * 0.44f, Align.CENTER)
+    }
+
+    // ---------- الحلقة ----------
+    // الشعار أعلى اليسار، والسهمان أسفل اليسار، والحلقة يمينًا، والاسم والوقت بينهما.
+
+    private fun drawRing(c: WidgetCanvas, st: State) {
+        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> ringWide(c, st, W, H) }
+        else scaled(c, 300f, 230f) { W, H -> ringTall(c, st, W, H) }
+    }
+
     private fun ringWide(c: WidgetCanvas, st: State, W: Float, H: Float) {
+        logo(c, 22f, 16f, 22f)
         if (st.name.isEmpty()) return empty(c, W, H)
-        val r = min(H / 2f - 18f, 60f)
+        val r = min(H / 2f - 16f, 62f)
         val cx = W - 20f - r
         val cy = H / 2f
         ringDays(c, st, cx, cy, r)
-        val right = cx - r - 24f
+        val right = cx - r - 22f
         val textW = right - 22f
-        c.text("المتبقي على", 11f, MUTED, right, cy - 42f, maxWidth = textW)
-        c.text(st.name, 22f, TEXT, right, cy - 16f, maxWidth = textW)
-        c.text(timeLine(st), 13f, SOFT, right, cy + 16f, maxWidth = textW)
-        c.text("${st.hijri}  ·  ${st.gregorian}", 9.5f, DIM, right, cy + 40f, maxWidth = textW)
+        c.text("المتبقي على", 11f, MUTED, right, cy - 30f, maxWidth = textW)
+        c.text(st.name, 23f, TEXT, right, cy - 4f, maxWidth = textW)
+        c.text(timeLine(st), 13f, SOFT, right, cy + 26f, maxWidth = right - 100f)
     }
 
     private fun ringTall(c: WidgetCanvas, st: State, W: Float, H: Float) {
+        logo(c, 22f, 18f, 22f)
         if (st.name.isEmpty()) return empty(c, W, H)
         val right = W - 22f
-        // المناسبة الأقرب
-        val r = 46f
-        val cx = 22f + r
-        val cy = 22f + r
-        ringDays(c, st, cx, cy, r)
-        val textW = right - (cx + r + 16f)
-        c.text("المتبقي على", 11f, MUTED, right, 30f, maxWidth = textW)
-        c.text(st.name, 22f, TEXT, right, 56f, maxWidth = textW)
-        c.text(timeLine(st), 12.5f, SOFT, right, 84f, maxWidth = textW)
-        c.text(st.hijri, 9.5f, DIM, right, 104f, maxWidth = textW)
-        upcomingList(c, st, 22f, right, 130f, H - 10f)
-    }
-
-    /** قائمة المناسبات التالية بين top و bottom (سطر لكل مناسبة). */
-    private fun upcomingList(c: WidgetCanvas, st: State, left: Float, right: Float, top: Float, bottom: Float) {
-        if (st.later.isEmpty() || bottom - top < 34f) return
-        c.canvas.drawLine(left, top, right, top, c.stroke(Color.argb(22, 255, 255, 255), 1f))
-        val rowH = 30f
-        val rows = ((bottom - top - 6f) / rowH).toInt().coerceAtMost(st.later.size)
-        for (i in 0 until rows) {
-            val (name, hijri, days) = st.later[i]
-            val y = top + 6f + rowH * i + rowH / 2f
-            val nameW = c.text(name, 13f, TEXT, right, y, maxWidth = (right - left) * 0.5f)
-            c.text(hijri, 9f, DIM, right - nameW - 10f, y + 1f, maxWidth = (right - left) * 0.5f - nameW - 50f)
-            val dw = c.text("يوم", 10f, GOLD, left, y + 1f, Align.LEFT)
-            c.text(days.toString(), 14f, GOLD_L, left + dw + 5f, y, Align.LEFT)
-        }
+        c.text("المتبقي على", 11f, MUTED, right, 28f, maxWidth = W - 140f)
+        c.text(st.name, 24f, TEXT, right, 56f, maxWidth = W - 44f)
+        val top = 80f
+        val bottom = H - 48f
+        val r = min((bottom - top) / 2f, W * 0.3f)
+        ringDays(c, st, W / 2f, (top + bottom) / 2f, r)
+        c.text(timeLine(st), 13f, SOFT, right, H - 28f, maxWidth = W - 130f)
     }
 
     // ---------- العدّاد ----------
 
     private fun drawCounter(c: WidgetCanvas, st: State) {
-        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> counter(c, st, W, H, false) }
-        else scaled(c, 300f, 230f) { W, H -> counter(c, st, W, H, true) }
+        if (c.h / c.w <= 0.62f) scaled(c, 360f, 160f) { W, H -> counter(c, st, W, H) }
+        else scaled(c, 300f, 230f) { W, H -> counter(c, st, W, H) }
     }
 
-    private fun counter(c: WidgetCanvas, st: State, W: Float, H: Float, tall: Boolean) {
+    private fun counter(c: WidgetCanvas, st: State, W: Float, H: Float) {
+        logo(c, 22f, 16f, 22f)
         if (st.name.isEmpty()) return empty(c, W, H)
         val right = W - 22f
         val left = 22f
-        c.text("المتبقي على", 11f, MUTED, right, 26f, maxWidth = (right - left) * 0.6f)
-        c.text(st.name, 20f, TEXT, right, 50f, maxWidth = (right - left) * 0.62f)
-        c.text(st.hijri, 9.5f, DIM, left, 26f, Align.LEFT, (right - left) * 0.36f)
-        c.text(st.gregorian, 9.5f, DIM, left, 44f, Align.LEFT, (right - left) * 0.36f)
-
+        c.text("المتبقي على ${st.name}", 14f, TEXT, right, 27f, maxWidth = (right - left) * 0.62f)
         val colW = (right - left) / 3f
-        val numSize = if (tall) 44f else min(40f, H - 118f).coerceAtLeast(24f)
-        val numY = if (tall) 104f else 92f
+        val top = 44f
+        val bottom = H - 50f
+        val numSize = min(56f, (bottom - top) * 0.62f)
+        val numY = top + (bottom - top) * 0.42f
         val cols = listOf(
             Triple(st.days.toString(), "يوم", true),
             Triple(two(st.hours), "ساعة", false),
@@ -280,36 +319,31 @@ object RemainingWidgets {
         cols.forEachIndexed { i, (num, label, gold) ->
             val ccx = right - colW * i - colW / 2f
             c.text(num, if (num.length > 2) numSize * 0.82f else numSize, if (gold) GOLD_L else TEXT, ccx, numY, Align.CENTER, colW)
-            c.text(label, 10.5f, if (gold) GOLD else MUTED, ccx, numY + numSize * 0.7f, Align.CENTER)
+            c.text(label, 11f, if (gold) GOLD else MUTED, ccx, numY + numSize * 0.68f, Align.CENTER)
             if (i < 2) c.text(":", numSize * 0.6f, Color.argb(70, 255, 255, 255), right - colW * (i + 1), numY - 3f, Align.CENTER)
         }
-        val barY = numY + numSize * 0.7f + 18f
-        c.bar(left, barY, right, st.progress)
-        if (tall) upcomingList(c, st, left, right, barY + 14f, H - 10f)
+        c.bar(left + 100f, H - 30f, right, st.progress)
     }
 
     // ---------- المربع ----------
 
     private fun drawSquare(c: WidgetCanvas, st: State) {
         val ratio = c.h / c.w
-        val (bw, bh) = if (ratio > 1.2f) 170f to 240f else if (ratio < 0.8f) 230f to 170f else 170f to 170f
+        val (bw, bh) = if (ratio > 1.2f) 170f to 230f else if (ratio < 0.8f) 230f to 170f else 170f to 170f
         scaled(c, bw, bh) { W, H -> square(c, st, W, H) }
     }
 
     private fun square(c: WidgetCanvas, st: State, W: Float, H: Float) {
+        logo(c, 14f, 12f, 18f)
         if (st.name.isEmpty()) return empty(c, W, H)
         val right = W - 16f
-        c.ring(32f, 34f, 14f, st.progress, width = 4f)
-        c.text("المتبقي على", 9f, MUTED, right, 24f, maxWidth = right - 56f)
-        c.text(st.name, 15f, TEXT, right, 44f, maxWidth = right - 56f)
+        c.text(st.name, 15f, TEXT, right, 46f, maxWidth = right - 16f)
         val num = st.days.toString()
-        val size = if (num.length >= 3) 46f else 56f
-        val cy = 96f
+        val size = if (num.length >= 3) 48f else 58f
+        val cy = 46f + (H - 46f - 56f) / 2f + 10f
         val numW = c.text(num, size, GOLD_L, right, cy)
         c.text("يوم", 14f, GOLD, right - numW - 8f, cy + size * 0.22f, Align.RIGHT)
-        c.text(timeLine(st), 10f, SOFT, right, cy + 40f, maxWidth = right - 16f)
-        // في المربع المرتفع: المناسبات التالية
-        if (H - (cy + 56f) >= 40f) upcomingList(c, st, 16f, right, cy + 56f, H - 8f)
+        c.text("${two(st.hours)} س · ${two(st.minutes)} د", 10.5f, SOFT, right, H - 22f, maxWidth = right - 100f)
     }
 
     // ---------- التحديث ----------
