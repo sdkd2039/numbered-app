@@ -10,6 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # يوجد مفتاح التوقيع في Secrets؟ (يُضاف من إعدادات المستودع)
+      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,3 +77,23 @@ jobs:
         with:
           name: numbered-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      # نسخة الإصدار الموقّعة بمفتاح المستودع (تُثبَّت فوق النسخة السابقة بدون حذف)
+      - name: Build signed release APK
+        if: success() && env.HAS_RELEASE_KEY == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.p12"
+          ./gradlew :app:assembleRelease --console=plain
+          cp app/build/outputs/apk/release/*.apk numbered.apk
+          rm -f "$RUNNER_TEMP/release.p12"
+
+      - uses: actions/upload-artifact@v4
+        if: success() && env.HAS_RELEASE_KEY == 'true'
+        with:
+          name: numbered-release-apk
+          path: numbered.apk
