@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- أندرويد 12+: معاينة حيّة بالتصميم نفسه، ومقاس افتراضي 4×3 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_dhikr_description"
     android:initialLayout="@layout/widget_dhikr"
     android:minWidth="250dp"
     android:minHeight="180dp"
-    android:minResizeWidth="200dp"
-    android:minResizeHeight="160dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
     android:previewImage="@drawable/widget_preview_dhikr"
-    android:previewLayout="@layout/widget_dhikr_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="3"

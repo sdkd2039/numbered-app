@@ -80,7 +80,8 @@ fun NumberedApp(
     vm: MainViewModel,
     fullscreen: FullscreenController,
     onDownload: (Telawa) -> Unit,
-    onDownloadImage: (String) -> Unit
+    onDownloadImage: (String) -> Unit,
+    showIntroAtStart: Boolean = true
 ) {
     val context = LocalContext.current
     val tab by vm.tab.collectAsStateWithLifecycle()
@@ -112,7 +113,7 @@ fun NumberedApp(
     }
 
     // مقدمة التطبيق مرة عند كل فتح
-    var showIntro by rememberSaveable { mutableStateOf(true) }
+    var showIntro by rememberSaveable { mutableStateOf(showIntroAtStart) }
 
     // زر الرجوع: من أي قسم إلى «تلاوات» أولًا، ثم الخروج
     BackHandler(enabled = tab != Tab.Telawat) { vm.selectTab(Tab.Telawat) }

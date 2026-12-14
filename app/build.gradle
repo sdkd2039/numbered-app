@@ -13,6 +13,7 @@ defaultConfig {
 
     versionCode 200
     versionName "2.0.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 }
 
     buildFeatures {
@@ -88,4 +89,7 @@ dependencies {
     // OneSignal declares coroutines as runtime-only; requestPermission() is a suspend
     // function, so the app needs them on its compile classpath. Same version OneSignal 5.9.2 uses.
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
 }
