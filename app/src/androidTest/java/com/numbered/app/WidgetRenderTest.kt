@@ -66,6 +66,15 @@ class WidgetRenderTest {
             render("counter_$tag", w, h) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.COUNTER, 0, w to h) }
         }
         for (s in listOf(170f, 140f)) render("square_${s.toInt()}", s, s) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.SQUARE, 0, s to s) }
+        // مقاسات مرتفعة مثل شاشة المستخدم (خلايا طويلة)
+        render("ring_tall", 316f, 232f) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.RING, 0, 316f to 232f) }
+        render("counter_tall", 316f, 232f) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.COUNTER, 0, 316f to 232f) }
+        render("square_tall", 180f, 270f) { RemainingWidgets.buildViews(ctx, RemainingWidgets.Style.SQUARE, 0, 180f to 270f) }
+        render("tasbeeh_tall", 180f, 270f) { DhikrWidgets.buildViews(ctx, true, 7, 180f to 270f) }
+        repeat(35) { Tasbeeh.tap(ctx, 7) }
+        render("tasbeeh_170", 170f, 170f) { DhikrWidgets.buildViews(ctx, true, 7, 170f to 170f) }
+        render("live_tall", 316f, 232f) { LiveWidgets.buildViews(ctx, false, 0, 316f to 232f) }
+        render("dhikr_tall", 316f, 300f) { DhikrWidgets.buildViews(ctx, false, 0, 316f to 300f) }
 
         for ((w, h) in listOf(350f to 260f, 310f to 220f)) {
             val tag = "${w.toInt()}x${h.toInt()}"

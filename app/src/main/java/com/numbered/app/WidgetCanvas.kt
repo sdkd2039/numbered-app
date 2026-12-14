@@ -23,6 +23,7 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
+import android.widget.RemoteViews
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -44,6 +45,38 @@ object WidgetColors {
 
     fun alpha(color: Int, a: Float): Int =
         Color.argb((a * 255).roundToInt().coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+}
+
+/**
+ * مقاسات الويدجت الفعلية بالـ dp. في أندرويد 12+ يعطي النظام المقاسات الدقيقة (طولي وعرضي)
+ * فنرسم لكل مقاس صورة ويختار النظام المناسبة؛ وفي الأقدم نقدّر المقاس من الحدود.
+ */
+fun widgetSizesDp(context: Context, widgetId: Int, defW: Float, defH: Float): List<Pair<Float, Float>> {
+    if (Build.VERSION.SDK_INT >= 31) {
+        try {
+            val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+            @Suppress("DEPRECATION")
+            val sizes = o.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            val list = sizes.orEmpty()
+                .filter { it.width >= 40f && it.height >= 40f }
+                .map { it.width to it.height }
+                .distinct()
+                .take(3)
+            if (list.isNotEmpty()) return list
+        } catch (_: Exception) {
+        }
+    }
+    return listOf(widgetSizeDp(context, widgetId, defW, defH))
+}
+
+/** RemoteViews لكل مقاس (أندرويد 12+ يعرض المطابق للمقاس الفعلي فلا يتمدد الرسم ولا تنزاح مناطق اللمس). */
+fun responsiveViews(sizes: List<Pair<Float, Float>>, build: (w: Float, h: Float, maxPixels: Float) -> RemoteViews): RemoteViews {
+    if (Build.VERSION.SDK_INT >= 31 && sizes.size > 1) {
+        val budget = 2_600_000f / sizes.size
+        return RemoteViews(sizes.associate { (w, h) -> android.util.SizeF(w, h) to build(w, h, budget) })
+    }
+    val (w, h) = sizes.first()
+    return build(w, h, 1_150_000f)
 }
 
 /** مقاس الويدجت الفعلي بالـ dp (العرض والارتفاع حسب اتجاه الشاشة). */
@@ -74,12 +107,12 @@ fun openTabIntent(context: Context, tab: String, requestCode: Int): PendingInten
     )
 }
 
-class WidgetCanvas(val context: Context, val w: Float, val h: Float) {
+class WidgetCanvas(val context: Context, val w: Float, val h: Float, maxPixels: Float = 1_150_000f) {
 
     /** بكسل لكل dp (نحدّه حتى لا تتجاوز الصورة حدود ذاكرة الويدجت). */
     private val k: Float = run {
         val density = context.resources.displayMetrics.density
-        min(density, sqrt(MAX_PIXELS / (w * h))).coerceAtLeast(1f)
+        min(density, sqrt(maxPixels / (w * h))).coerceAtLeast(1f)
     }
 
     val bitmap: Bitmap = Bitmap.createBitmap(
@@ -325,7 +358,7 @@ class WidgetCanvas(val context: Context, val w: Float, val h: Float) {
     }
 
     companion object {
-        private const val MAX_PIXELS = 1_150_000f
+        const val MAX_PIXELS = 1_150_000f
         private val resCache = HashMap<Int, Bitmap>()
 
         fun loadResource(context: Context, res: Int): Bitmap? = synchronized(resCache) {

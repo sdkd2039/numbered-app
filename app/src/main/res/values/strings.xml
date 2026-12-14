@@ -9,8 +9,8 @@
     <string name="widget_remaining_square_description">الأيام المتبقية لأقرب مناسبة في مربع صغير</string>
     <string name="widget_dhikr_name">الذكر</string>
     <string name="widget_dhikr_description">الأذكار كاملة مع عدّاد التسبيح، وتتبدّل حسب الوقت: الصباح، منوعة، المساء</string>
-    <string name="widget_dhikr_square_name">الذكر – مربع</string>
-    <string name="widget_dhikr_square_description">عدّاد التسبيح مع بداية الذكر، ويتبدّل حسب الوقت</string>
+    <string name="widget_dhikr_square_name">المسبحة الإلكترونية</string>
+    <string name="widget_dhikr_square_description">مسبحة بشاشة رقمية وزر كبير: سبحان الله، الحمد لله، الله أكبر وغيرها</string>
     <string name="widget_live_name">البث المباشر</string>
     <string name="widget_live_description">الإذاعات والقنوات المباشرة بصورها، مع التنقل بينها</string>
     <string name="widget_live_square_name">البث المباشر – مربع</string>

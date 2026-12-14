@@ -132,6 +132,12 @@ class PlayerConnection(context: Context) {
         }
     }
 
+    /** يشغّل البث (من الويدجت): إن كان يعمل نفسه الآن يبقى كما هو. */
+    fun playLive(item: PlayItem) = withController { c ->
+        if (c.currentMediaItem?.mediaId == item.id && c.isPlaying) return@withController
+        playOrToggle(item)
+    }
+
     /** يشغّل عنصرًا جديدًا، أو يوقف/يكمل إذا كان هو نفسه المشغّل الحالي. */
     fun playOrToggle(item: PlayItem) {
         withController { c ->

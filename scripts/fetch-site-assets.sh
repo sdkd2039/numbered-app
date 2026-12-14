@@ -7,7 +7,8 @@ fetch() {
   local dest="$1" name="$2"
   mkdir -p "$(dirname "$dest")"
   if [ ! -s "$dest" ]; then
-    curl -fsSL --retry 3 "$BASE/$name" -o "$dest"
+    # إعادة المحاولة عند أي خطأ (ومنها انقطاع HTTP/2 الذي أفشل البناء)
+    curl -fsSL --http1.1 --retry 6 --retry-delay 5 --retry-all-errors --connect-timeout 20 "$BASE/$name" -o "$dest"
     echo "fetched $dest ($(wc -c < "$dest") bytes)"
   fi
 }
