@@ -126,24 +126,42 @@ class WidgetCanvas(val context: Context, val w: Float, val h: Float, maxPixels: 
 
     // ---------- الخلفية ----------
 
+    /**
+     * خلفية زجاجية: طبقة داكنة شبه شفافة تُظهر الخلفية من ورائها، مع لمعة خفيفة من الأعلى
+     * وحدّ فاتح رفيع (مثل ويدجت «الزجاج» المعروفة).
+     */
     fun card(radius: Float = 24f, glow: Boolean = true) {
         val r = RectF(0f, 0f, w, h)
         val clip = Path().apply { addRoundRect(r, radius, radius, Path.Direction.CW) }
         canvas.save()
         canvas.clipPath(clip)
+        // الزجاج: داكن شفاف
         canvas.drawRect(r, Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, h, Color.argb(250, 30, 36, 48), Color.argb(250, 16, 20, 28), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, h, Color.argb(150, 28, 32, 46), Color.argb(175, 14, 17, 26), Shader.TileMode.CLAMP)
+        })
+        // لمعة قطرية من أعلى اليمين
+        canvas.drawRect(r, Paint().apply {
+            shader = LinearGradient(
+                w, 0f, w * 0.35f, h * 0.9f,
+                intArrayOf(Color.argb(46, 255, 255, 255), Color.argb(10, 255, 255, 255), Color.TRANSPARENT),
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+            )
         })
         if (glow) {
             canvas.drawRect(r, Paint().apply {
                 shader = RadialGradient(
                     w * 0.92f, 0f, maxOf(w, h) * 0.6f,
-                    WidgetColors.alpha(WidgetColors.GOLD, 0.16f), Color.TRANSPARENT, Shader.TileMode.CLAMP
+                    WidgetColors.alpha(WidgetColors.GOLD, 0.10f), Color.TRANSPARENT, Shader.TileMode.CLAMP
                 )
             })
         }
         canvas.restore()
-        canvas.drawRoundRect(RectF(0.5f, 0.5f, w - 0.5f, h - 0.5f), radius, radius, stroke(Color.argb(24, 255, 255, 255), 1f))
+        // حدّ زجاجي: أفتح في الأعلى
+        canvas.drawRoundRect(RectF(0.6f, 0.6f, w - 0.6f, h - 0.6f), radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.2f
+            shader = LinearGradient(0f, 0f, 0f, h, Color.argb(80, 255, 255, 255), Color.argb(22, 255, 255, 255), Shader.TileMode.CLAMP)
+        })
     }
 
     // ---------- النصوص ----------

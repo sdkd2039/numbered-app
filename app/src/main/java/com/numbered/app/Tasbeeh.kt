@@ -63,6 +63,7 @@ object Tasbeeh {
     }
 
     private fun vibrate(context: Context, ms: Long) {
+        if (!AppSettings.tasbeehVibration(context)) return
         try {
             val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
