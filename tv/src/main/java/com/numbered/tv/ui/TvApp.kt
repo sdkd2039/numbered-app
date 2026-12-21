@@ -93,7 +93,7 @@ fun TvApp(
                 Overlay.Player -> PlayerScreen(vm)
                 Overlay.Search -> SearchScreen(vm)
                 is Overlay.Post -> PostScreen(vm, overlay.number, showQr)
-                is Overlay.Countdown -> CountdownScreen(vm, overlay.millis, showQr)
+                is Overlay.Countdown -> CountdownScreen(vm, overlay.millis)
             }
         }
         qr?.let { QrDialog(it) { qr = null } }

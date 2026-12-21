@@ -161,9 +161,9 @@ private fun TimeRow(diff: Long, valueSize: TextUnit, labelSize: TextUnit, modifi
     }
 }
 
-/** العد التنازلي بملء الشاشة. يمين/يسار للمناسبة السابقة/التالية، وموافق لإرسالها للجوال. */
+/** العد التنازلي بملء الشاشة. يسار/يمين للمناسبة التالية/السابقة. */
 @Composable
-fun CountdownScreen(vm: TvViewModel, millis: Long, onQr: (QrContent) -> Unit) {
+fun CountdownScreen(vm: TvViewModel, millis: Long) {
     val occasions by vm.occasions.collectAsStateWithLifecycle()
     val now = rememberNow()
     var current by remember(millis) { mutableLongStateOf(millis) }
@@ -192,12 +192,6 @@ fun CountdownScreen(vm: TvViewModel, millis: Long, onQr: (QrContent) -> Unit) {
                         }
                         true
                     }
-                    e.isOk -> {
-                        if (!e.isDown && o != null) onQr(
-                            QrContent(displayName(o.name), "صوّر الرمز بجوالك لفتح قسم المتبقي", PhoneLinks.REMAINING)
-                        )
-                        true
-                    }
                     else -> false
                 }
             }
@@ -222,7 +216,7 @@ fun CountdownScreen(vm: TvViewModel, millis: Long, onQr: (QrContent) -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text("${o.hijriDate} - ${o.gregorianDate}", color = NColors.Text, fontSize = 15.sp)
             Text(
-                "◀ المناسبة التالية   ·   موافق: على الجوال   ·   السابقة ▶",
+                "◀ المناسبة التالية   ·   السابقة ▶",
                 color = NColors.Muted,
                 fontSize = 12.sp
             )

@@ -342,7 +342,6 @@ private fun qrBitmap(text: String, side: Int = 480): Bitmap? =
  * عند نشر التطبيق في Google Play يكفي تغييرها هنا.
  */
 object PhoneLinks {
-    const val REMAINING = Config.SITE_URL + "#remaining"
     const val DHIKR = Config.SITE_URL + "#dhikr"
 }
 
