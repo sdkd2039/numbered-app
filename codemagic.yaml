@@ -175,10 +175,10 @@ workflows:
 
           chmod +x gradlew
           ./gradlew --version
-          ./gradlew :tv:assembleDebug --stacktrace
+          ./gradlew :tv:assembleRelease --stacktrace
 
     artifacts:
-      - tv/build/outputs/apk/debug/*.apk
+      - tv/build/outputs/apk/release/*.apk
 
     publishing:
       email:

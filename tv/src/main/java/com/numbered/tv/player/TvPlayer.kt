@@ -19,9 +19,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -79,6 +82,10 @@ class TvPlayer(context: Context) {
 
     private val _state = MutableStateFlow(PlayerUi())
     val state: StateFlow<PlayerUi> = _state.asStateFlow()
+
+    /** بلا موضع التشغيل: الشاشات خارج المشغّل لا يُعاد بناؤها كل نصف ثانية بسبب شريط الوقت. */
+    val summary: Flow<PlayerUi> =
+        _state.map { it.copy(positionMs = 0, durationMs = 0) }.distinctUntilChanged()
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = publish()

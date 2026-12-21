@@ -13,8 +13,21 @@ android {
         applicationId 'com.sutstudio.numberedtv'
         minSdk 21
         targetSdk 34
-        versionCode 24
-        versionName '2.0.4'
+        versionCode 25
+        versionName '2.0.5'
+    }
+
+    // نسخة الإصدار أسرع بكثير على التلفزيون من نسخة debug. توقيعها هنا للتجربة فقط؛
+    // النشر في Google Play يحتاج مفتاح توقيع خاصًا.
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
     }
 
     buildFeatures {

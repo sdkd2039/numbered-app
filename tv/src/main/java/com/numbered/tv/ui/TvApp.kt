@@ -121,11 +121,18 @@ private fun MainScreen(
 ) {
     val context = LocalContext.current
     val tab = vm.tab
-    val playerState by vm.player.state.collectAsStateWithLifecycle()
+    val playerState by vm.player.summary.collectAsStateWithLifecycle(vm.player.state.value)
     val tabFocus = remember { Tab.entries.associateWith { FocusRequester() } }
     val contentFocus = remember { FocusRequester() }
     var sidebarFocused by remember { mutableStateOf(false) }
     var exitArmedAt by remember { mutableLongStateOf(0L) }
+
+    // المرور السريع على القائمة لا يبني كل قسم يمر عليه، بل القسم الذي توقفنا عنده
+    var shownTab by remember { mutableStateOf(tab) }
+    LaunchedEffect(tab) {
+        if (!vm.focusMemory.getValue(tab).pending) delay(90)
+        shownTab = tab
+    }
 
     // التركيز عند الظهور: البطاقة التي رجعنا منها، وإلا القسم الحالي في القائمة
     val memory = vm.focusMemory.getValue(tab)
@@ -204,7 +211,7 @@ private fun MainScreen(
                         .onFocusChanged { if (it.isFocused) vm.selectTab(t) },
                     onClick = {
                         vm.selectTab(t)
-                        contentFocus.tryFocus()
+                        if (shownTab == t) contentFocus.tryFocus() else shownTab = t
                     }
                 )
                 Spacer(Modifier.height(gap))
@@ -232,8 +239,8 @@ private fun MainScreen(
                 .focusRequester(contentFocus)
                 .focusGroup()
         ) {
-            val list = lists.getValue(tab)
-            when (tab) {
+            val list = lists.getValue(shownTab)
+            when (shownTab) {
                 Tab.Telawat -> TelawatScreen(vm, playerState, list)
                 Tab.Remaining -> RemainingScreen(vm, list)
                 Tab.Dhikr -> DhikrScreen(vm, onQr)

@@ -22,7 +22,10 @@ fetch app/src/main/assets/fonts/TheYearofHandicrafts-Bold.otf "TheYearofHandicra
 # نسخة التلفزيون: نفس شعارات الأقسام، ومقدمة GIF العرضية. اختيارية؛ التطبيق يُبنى ويعمل بدونها.
 mkdir -p tv/src/main/res/drawable-nodpi tv/src/main/res/raw
 for logo in telawat remaining dhikr pulse; do
-  cp "app/src/main/res/drawable-nodpi/logo_$logo.png" tv/src/main/res/drawable-nodpi/
+  src="app/src/main/res/drawable-nodpi/logo_$logo.png"
+  dest="tv/src/main/res/drawable-nodpi/logo_$logo.png"
+  # الشعار يظهر صغيرًا في القائمة؛ الصورة الأصلية الكبيرة تبطئ فتحها على التلفزيون
+  if command -v convert >/dev/null; then convert "$src" -resize 160x160 "$dest"; else cp "$src" "$dest"; fi
 done
 tv_intro=tv/src/main/res/raw/splash_intro.gif
 if [ ! -s "$tv_intro" ]; then

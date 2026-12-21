@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -37,9 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sutstudio.numberedtv.Policy
+import com.sutstudio.numberedtv.PolicyBlock
 import com.sutstudio.numberedtv.PrivacyPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /** العناوين يمينًا والنص يسارًا. أعلى/أسفل تتنقل بين الأقسام، والنص الطويل يتمرر أولًا. */
 @Composable
@@ -64,35 +69,33 @@ fun PrivacyScreen() {
     val section = p.sections.firstOrNull { it.title == selected } ?: p.sections.first()
     val scroll = remember(section.title) { ScrollState(0) }
 
-    Row(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 30.dp)) {
-        Column(Modifier.width(300.dp)) {
+    Row(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 28.dp)) {
+        Column(Modifier.width(290.dp)) {
             ScreenTitle("سياسة الخصوصية")
             Text(p.updated, color = NColors.Muted, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                items(p.sections) { s ->
+                itemsIndexed(p.sections) { i, s ->
                     TvSurface(
                         onClick = {},
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(34.dp)
-                            .then(if (s == p.sections.first()) Modifier.focusRequester(first) else Modifier)
+                            .height(31.dp)
+                            .then(if (i == 0) Modifier.focusRequester(first) else Modifier)
                             .onFocusChanged { if (it.isFocused) selected = s.title }
                             .onPreviewKeyEvent { scrollTextWithKey(it, scroll, scope) },
                         shape = RoundedCornerShape(10.dp),
                         container = Color.Transparent,
                         focusedContainer = NColors.Gold,
                         focusScale = 1f,
+                        outlined = false,
                         contentAlignment = Alignment.CenterStart
                     ) { focused ->
-                        Text(
-                            s.title,
-                            Modifier.padding(horizontal = 14.dp),
-                            color = if (focused) NColors.Background else NColors.Text,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
-                        )
+                        val color = if (focused) NColors.Background else NColors.Muted
+                        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("%02d".format(Locale.US, i + 1), Modifier.width(26.dp), color = color, fontSize = 11.sp)
+                            Text(s.title, color = color, fontSize = 13.5.sp, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -107,17 +110,69 @@ fun PrivacyScreen() {
                 .border(1.dp, NColors.Border, shape)
                 .padding(30.dp)
         ) {
-            Text(section.title, color = NColors.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-                section.paragraphs.forEach {
-                    Text(it, color = NColors.Text, fontSize = 18.sp, lineHeight = 33.sp)
-                    Spacer(Modifier.height(12.dp))
-                }
-            }
+            Text(section.title, color = NColors.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.width(44.dp).height(3.dp).background(NColors.Gold, RoundedCornerShape(2.dp)))
+            Spacer(Modifier.height(16.dp))
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) { Blocks(section.blocks) }
             if (scroll.canScrollForward) {
                 Text("▼ اضغط أسفل لإكمال النص", color = NColors.Gold, fontSize = 13.sp)
             }
+        }
+    }
+}
+
+private val BodyColor = Color(0xFFCBD5E1)
+
+@Composable
+private fun Blocks(blocks: List<PolicyBlock>) {
+    val contacts = blocks.filterIsInstance<PolicyBlock.Contact>()
+    blocks.forEach { block ->
+        when (block) {
+            is PolicyBlock.Text -> {
+                Text(block.text, color = BodyColor, fontSize = 16.sp, lineHeight = 29.sp)
+                Spacer(Modifier.height(12.dp))
+            }
+            is PolicyBlock.Bullet -> {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(NColors.SurfaceHigh, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(7.dp).background(NColors.Gold, CircleShape))
+                    Spacer(Modifier.width(11.dp))
+                    Text(block.text, color = NColors.Text, fontSize = 15.sp)
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+            // البطاقات في صف واحد، نرسمها عند أول بطاقة
+            is PolicyBlock.Contact -> if (block == contacts.first()) {
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    contacts.forEach { c ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .background(NColors.SurfaceHigh, RoundedCornerShape(13.dp))
+                                .padding(horizontal = 18.dp, vertical = 14.dp)
+                        ) {
+                            Text(c.label, color = NColors.Muted, fontSize = 12.5.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                c.value,
+                                color = NColors.Gold,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            is PolicyBlock.Note -> Text(block.text, color = NColors.Muted, fontSize = 12.5.sp)
         }
     }
 }

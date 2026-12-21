@@ -185,7 +185,7 @@ private val KEY_ROWS = listOf(
 fun SearchScreen(vm: TvViewModel) {
     val context = LocalContext.current
     val section by vm.telawat.collectAsStateWithLifecycle()
-    val playerState by vm.player.state.collectAsStateWithLifecycle()
+    val playerState by vm.player.summary.collectAsStateWithLifecycle(vm.player.state.value)
     val firstKey = remember { FocusRequester() }
     val query = vm.searchQuery
     val results = remember(section.items, query) {

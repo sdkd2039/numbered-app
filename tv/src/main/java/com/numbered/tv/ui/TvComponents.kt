@@ -125,6 +125,7 @@ fun TvSurface(
     container: Color = NColors.Surface,
     focusedContainer: Color = NColors.SurfaceHigh,
     focusScale: Float = 1.04f,
+    outlined: Boolean = true,
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.(focused: Boolean) -> Unit
 ) {
@@ -144,6 +145,7 @@ fun TvSurface(
             .border(
                 if (focused) 3.dp else 1.dp,
                 when {
+                    !outlined -> Color.Transparent
                     focused -> NColors.Gold
                     selected -> NColors.Gold.copy(alpha = 0.55f)
                     else -> NColors.Border

@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -72,14 +74,14 @@ private fun currentYear(occasions: List<Occasion>, now: Long): List<Occasion> {
     return upcoming.filter { hijriYear(it) == year }
 }
 
-/** الوقت الحالي، يتحدث كل ثانية على رأس الثانية. */
+/** الوقت الحالي، يتحدث كل ثانية. تقرؤه خانات العدّاد وحدها فلا يُعاد رسم الصور معها. */
 @Composable
-private fun rememberNow(): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+private fun rememberNow(): State<Long> {
+    val now = remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
-            now = System.currentTimeMillis()
-            delay(1000 - now % 1000)
+            now.longValue = System.currentTimeMillis()
+            delay(1000 - now.longValue % 1000)
         }
     }
     return now
@@ -90,7 +92,7 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
     val occasions by vm.occasions.collectAsStateWithLifecycle()
     val memory = vm.focusMemory.getValue(Tab.Remaining)
     val now = rememberNow()
-    val upcoming = currentYear(occasions, now)
+    val upcoming by remember(occasions) { derivedStateOf { currentYear(occasions, now.value) } }
     val year = upcoming.firstOrNull()?.let(::hijriYear)
 
     LazyColumn(
@@ -133,7 +135,7 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
                                 fontSize = 12.sp,
                                 maxLines = 1
                             )
-                            TimeRow(o.millis - now, 20.sp, 11.sp, Modifier.padding(10.dp))
+                            TimeRow(o.millis, now, 20.sp, 11.sp, Modifier.padding(10.dp))
                         }
                     }
                 }
@@ -144,8 +146,8 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
 }
 
 @Composable
-private fun TimeRow(diff: Long, valueSize: TextUnit, labelSize: TextUnit, modifier: Modifier) {
-    val d = diff.coerceAtLeast(0)
+private fun TimeRow(target: Long, now: State<Long>, valueSize: TextUnit, labelSize: TextUnit, modifier: Modifier) {
+    val d = (target - now.value).coerceAtLeast(0)
     val parts = listOf(
         d / 86_400_000 to "يوم",
         d % 86_400_000 / 3_600_000 to "ساعة",
@@ -178,9 +180,7 @@ fun CountdownScreen(vm: TvViewModel, millis: Long) {
     LaunchedEffect(Unit) { focus.tryFocus() }
     KeepScreenOn()
 
-    val upcoming: List<Occasion> = remember(occasions, now / 60_000) {
-        currentYear(occasions, now)
-    }
+    val upcoming by remember(occasions) { derivedStateOf { currentYear(occasions, now.value) } }
     // المناسبة انتهت (بطاقة قديمة في الشاشة الرئيسية): نعرض الأقرب
     val index = upcoming.indexOfFirst { it.millis == current }.coerceAtLeast(0)
     val o = upcoming.getOrNull(index)
@@ -219,7 +219,7 @@ fun CountdownScreen(vm: TvViewModel, millis: Long) {
         ) {
             Text(displayName(o.name), color = NColors.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            TimeRow(o.millis - now, 34.sp, 14.sp, Modifier.width(620.dp))
+            TimeRow(o.millis, now, 34.sp, 14.sp, Modifier.width(620.dp))
             Spacer(Modifier.height(8.dp))
             Text("${o.hijriDate} - ${o.gregorianDate}", color = NColors.Text, fontSize = 15.sp)
             // السهم في جهة زر الريموت نفسه: السابقة يمينًا والتالية يسارًا

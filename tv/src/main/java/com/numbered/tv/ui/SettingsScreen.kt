@@ -1,11 +1,5 @@
 package com.sutstudio.numberedtv.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,25 +13,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sutstudio.numberedtv.R
 import com.sutstudio.numberedtv.TvSettings
 
 /** الإعدادات: موافق يغيّر الخيار مباشرة، ورجوع يغلق. */
@@ -54,9 +38,9 @@ fun SettingsScreen(vm: TvViewModel) {
     }
     LaunchedEffect(Unit) { if (!vm.settingsFocus.pending) first.tryFocus() }
 
-    Box(Modifier.fillMaxSize().padding(vertical = 26.dp), contentAlignment = Alignment.Center) {
-        GlowingBackdrop()
-        Column(Modifier.width(640.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        FlowingBackdrop(Modifier.matchParentSize())
+        Column(Modifier.width(640.dp).padding(vertical = 26.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ScreenTitle("الإعدادات")
             SettingRow(
                 "تشغيل التلاوة التالية تلقائيًا",
@@ -102,43 +86,6 @@ fun SettingsScreen(vm: TvViewModel) {
     }
 }
 
-/** شعار معدودات كبيرًا وشفافًا خلف الإعدادات، والتوهج يمر على حروفه ببطء من اليمين إلى اليسار. */
-@Composable
-private fun GlowingBackdrop() {
-    val t = rememberInfiniteTransition(label = "logo")
-    val sheen by t.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing)), label = "sheen"
-    )
-    Image(
-        painterResource(R.drawable.tv_logo_large),
-        null,
-        Modifier
-            .width(900.dp)
-            .graphicsLayer {
-                alpha = 0.14f
-                // طبقة مستقلة حتى يلوّن التوهج حروف الشعار فقط لا ما خلفها
-                compositingStrategy = CompositingStrategy.Offscreen
-            }
-            .drawWithContent {
-                drawContent()
-                // الشعار خافت أصلًا، ويضيء فقط حيث يمر التوهج
-                drawRect(NColors.Background.copy(alpha = 0.72f), blendMode = BlendMode.SrcAtop)
-                val band = size.width * 0.32f
-                val x = size.width + band - (size.width + 2 * band) * sheen
-                drawRect(
-                    Brush.linearGradient(
-                        listOf(Color.Transparent, GlowColor, Color.Transparent),
-                        start = Offset(x - band, 0f),
-                        end = Offset(x + band, size.height * 0.5f)
-                    ),
-                    blendMode = BlendMode.SrcAtop
-                )
-            }
-    )
-}
-
-private val GlowColor = Color(0xFFFFE3B0)
-
 private fun onOff(value: Boolean) = if (value) "مفعّل" else "متوقف"
 
 @Composable
@@ -152,7 +99,7 @@ private fun SettingRow(
     TvSurface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(58.dp),
-        // شبه شفافة ليظهر الشعار خلفها
+        // شبه شفافة لتظهر الحركة خلفها
         container = NColors.Surface.copy(alpha = 0.88f),
         focusedContainer = NColors.SurfaceHigh.copy(alpha = 0.92f),
         focusScale = 1.02f,
