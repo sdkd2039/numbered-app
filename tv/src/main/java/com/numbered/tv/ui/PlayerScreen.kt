@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -98,7 +97,7 @@ fun PlayerScreen(
         }
     }
     LaunchedEffect(pinned) { if (pinned) controls = true }
-    LaunchedEffect(controls, focusBar) {
+    LaunchedEffect(controls, focusBar, isRadio) {
         when {
             !controls -> rootFocus.tryFocus()
             focusBar -> if (!barFocus.tryFocus()) playFocus.tryFocus()
@@ -180,13 +179,13 @@ fun PlayerScreen(
             .onPreviewKeyEvent(::onKey)
             .focusable()
     ) {
-        if (isRadio) RadioBackdrop(state) else VideoSurface(media, Modifier.fillMaxSize())
+        if (isRadio) RadioPlayer(state, player, playFocus) else VideoSurface(media, Modifier.fillMaxSize())
 
-        if ((state.isBuffering || !state.hasMedia) && state.error == null) {
+        if (!isRadio && (state.isBuffering || !state.hasMedia) && state.error == null) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(56.dp), color = NColors.Gold)
         }
 
-        if (controls) {
+        if (controls && !isRadio) {
             Column(
                 Modifier
                     .align(Alignment.BottomCenter)
@@ -204,8 +203,7 @@ fun PlayerScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        if (state.isLive) LiveBadge()
-                        else Text(state.subtitle, color = NColors.Gold, fontSize = 16.sp, maxLines = 1)
+                        Text(state.subtitle, color = NColors.Gold, fontSize = 16.sp, maxLines = 1)
                     }
                     if (state.count > 1) {
                         Text("${state.index + 1} من ${state.count}", color = NColors.Muted, fontSize = 14.sp)
@@ -222,17 +220,23 @@ fun PlayerScreen(
                         SeekBar(state, player, Modifier.focusRequester(barFocus))
                         Spacer(Modifier.height(14.dp))
                     }
-                    ControlButtons(
-                        state = state,
-                        player = player,
-                        playFocus = playFocus,
-                        onStop = {
-                            player.stop()
-                            vm.closeOverlay()
-                        }
-                    )
+                    ControlButtons(state, player, playFocus)
                 }
             }
+        }
+
+        // الإغلاق وحده في الزاوية اليمنى العليا، بعيدًا عن أزرار التشغيل
+        if (controls) {
+            TvIconButton(
+                R.drawable.ic_close,
+                "إيقاف وإغلاق",
+                {
+                    player.stop()
+                    vm.closeOverlay()
+                },
+                Modifier.align(Alignment.TopStart).padding(start = 40.dp, top = 32.dp),
+                size = 48.dp
+            )
         }
     }
 }
@@ -298,12 +302,7 @@ private fun SeekBar(state: PlayerUi, player: TvPlayer, modifier: Modifier) {
 }
 
 @Composable
-private fun ControlButtons(
-    state: PlayerUi,
-    player: TvPlayer,
-    playFocus: FocusRequester,
-    onStop: () -> Unit
-) {
+private fun ControlButtons(state: PlayerUi, player: TvPlayer, playFocus: FocusRequester) {
     val telawa = state.kind == MediaKind.Telawa
     Row(
         Modifier.fillMaxWidth(),
@@ -322,14 +321,7 @@ private fun ControlButtons(
         if (telawa) {
             TvIconButton(R.drawable.ic_rewind, "ترجيع 10 ثوانٍ", { player.seekBy(-TvPlayer.SEEK_STEP_MS) })
         }
-        TvIconButton(
-            if (state.wantsToPlay && state.error == null) R.drawable.ic_pause else R.drawable.ic_play,
-            if (state.wantsToPlay) "إيقاف مؤقت" else "تشغيل",
-            { if (state.error != null) player.retry() else player.toggle() },
-            Modifier.focusRequester(playFocus),
-            size = 68.dp,
-            active = true
-        )
+        PlayButton(state, player, playFocus)
         if (telawa) {
             TvIconButton(R.drawable.ic_forward, "تقديم 10 ثوانٍ", { player.seekBy(TvPlayer.SEEK_STEP_MS) })
         }
@@ -343,22 +335,51 @@ private fun ControlButtons(
                 text = "${state.speed.toString().removeSuffix(".0")}×"
             )
         }
-        TvIconButton(R.drawable.ic_close, "إيقاف وإغلاق", onStop)
     }
 }
 
 @Composable
-private fun RadioBackdrop(state: PlayerUi) {
+private fun PlayButton(state: PlayerUi, player: TvPlayer, focus: FocusRequester) {
+    val playing = state.wantsToPlay && state.error == null
+    TvIconButton(
+        if (playing) R.drawable.ic_pause else R.drawable.ic_play,
+        if (playing) "إيقاف مؤقت" else "تشغيل",
+        { if (state.error != null) player.retry() else player.toggle() },
+        Modifier.focusRequester(focus),
+        size = 72.dp,
+        active = true
+    )
+}
+
+/** الإذاعة: الشعار والاسم والحالة وزر التشغيل في عمود واحد وسط الشاشة. */
+@Composable
+private fun RadioPlayer(state: PlayerUi, player: TvPlayer, playFocus: FocusRequester) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(NColors.SurfaceHigh, NColors.Background)))
-            .padding(top = 64.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(Brush.verticalGradient(listOf(NColors.SurfaceHigh, NColors.Background))),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        StationLogo(state.artworkUrl, 170.dp)
-        Spacer(Modifier.height(18.dp))
-        if (state.isPlaying) AnimatedLiveIcon(56.dp) else Spacer(Modifier.fillMaxHeight(0.1f))
+        StationLogo(state.artworkUrl, 190.dp)
+        Spacer(Modifier.height(24.dp))
+        Text(state.title, color = NColors.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Spacer(Modifier.height(8.dp))
+        // ارتفاع ثابت حتى لا تتحرك العناصر عند تغيّر الحالة
+        Row(Modifier.height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                state.error != null -> Text(state.error, color = NColors.Red, fontSize = 16.sp)
+                state.isPlaying -> {
+                    AnimatedLiveIcon(34.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("بث مباشر", color = NColors.Red, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+                state.wantsToPlay || !state.hasMedia -> Text("جارٍ الاتصال…", color = NColors.Muted, fontSize = 16.sp)
+                else -> Text("متوقف مؤقتًا", color = NColors.Muted, fontSize = 16.sp)
+            }
+        }
+        Spacer(Modifier.height(26.dp))
+        PlayButton(state, player, playFocus)
     }
 }
 
