@@ -83,6 +83,9 @@ import com.sutstudio.numberedtv.R
 class FocusMemory {
     var key: Any? = null
     var pending by mutableStateOf(false)
+
+    /** صحيح أثناء إرجاع التركيز فقط. */
+    var restoring = false
 }
 
 /** طلب التركيز يرمي استثناء إذا لم يكن العنصر معروضًا بعد؛ هنا نتجاهله بأمان. */
@@ -99,7 +102,9 @@ fun Modifier.remembersFocus(memory: FocusMemory, key: Any): Modifier = composed 
     LaunchedEffect(key, memory.pending) {
         if (memory.pending && memory.key == key) {
             memory.pending = false
+            memory.restoring = true
             requester.tryFocus()
+            memory.restoring = false
         }
     }
     this

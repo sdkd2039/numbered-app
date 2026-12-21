@@ -250,14 +250,12 @@ object HomeChannels {
             ChannelData.countdown(entry.startMillis, nowMillis)?.let { entry to it }
         }
 
-        // اعرض أقرب سنة هجرية قادمة والسنة التي تليها فقط.
-        // عند انتهاء مناسبات السنة الأولى ينتقل النطاق تلقائيًا إلى السنتين التاليتين.
+        // السنة الهجرية الحالية فقط، وبعد عيد الأضحى تظهر مناسبات السنة التالية تلقائيًا.
         val firstHijriYear = upcoming
             .mapNotNull { (entry, _) -> ChannelData.hijriYear(entry.hijriDate) }
             .minOrNull() ?: return emptyList()
         val visible = upcoming.filter { (entry, _) ->
-            val year = ChannelData.hijriYear(entry.hijriDate)
-            year != null && year in firstHijriYear..(firstHijriYear + 1)
+            ChannelData.hijriYear(entry.hijriDate) == firstHijriYear
         }
 
         return visible.mapIndexed { index, (entry, countdown) ->

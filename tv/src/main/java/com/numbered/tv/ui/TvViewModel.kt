@@ -17,6 +17,7 @@ import com.sutstudio.numberedapp.data.PulsePost
 import com.sutstudio.numberedapp.data.RadioStation
 import com.sutstudio.numberedapp.data.Section
 import com.sutstudio.numberedapp.data.Telawa
+import com.sutstudio.numberedtv.TvSettings
 import com.sutstudio.numberedtv.channels.HomeChannels
 import com.sutstudio.numberedtv.player.MediaKind
 import com.sutstudio.numberedtv.player.PlayItem
@@ -42,6 +43,7 @@ enum class Tab(val title: String) {
 sealed interface Overlay {
     data object Player : Overlay
     data object Search : Overlay
+    data object Settings : Overlay
     data class Post(val number: Int) : Overlay
     data class Countdown(val millis: Long) : Overlay
 }
@@ -76,7 +78,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
     /** الشاشات المفتوحة فوق القسم بالترتيب (مثلًا: بحث ← مشغّل). */
     private var overlays by mutableStateOf<List<Overlay>>(emptyList())
     val overlay: Overlay? get() = overlays.lastOrNull()
-    var showIntro by mutableStateOf(true)
+    var showIntro by mutableStateOf(TvSettings.intro)
         private set
     var dhikrCategory by mutableStateOf(defaultCategory())
 
@@ -85,6 +87,10 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
     /** آخر بطاقة كان عليها التركيز في كل قسم. */
     val focusMemory: Map<Tab, FocusMemory> = Tab.entries.associateWith { FocusMemory() }
     val searchFocus = FocusMemory()
+
+    /** الأزرار السفلية في القائمة: «قيد التشغيل» و«الإعدادات». */
+    val sidebarFocus = FocusMemory()
+    private var openedFromSidebar = false
 
     private var lastLiveCheck = 0L
     private var lastRefresh = 0L
@@ -111,14 +117,19 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun open(o: Overlay) {
+    fun open(o: Overlay, fromSidebar: Boolean = false) {
+        if (overlays.isEmpty()) openedFromSidebar = fromSidebar
         if (overlay != o) overlays = overlays + o
     }
 
     fun closeOverlay() {
         overlays = overlays.dropLast(1)
         // نرجع إلى البطاقة نفسها التي فتحنا منها
-        val memory = if (overlay == Overlay.Search) searchFocus else focusMemory.getValue(tab)
+        val memory = when {
+            overlay == Overlay.Search -> searchFocus
+            openedFromSidebar -> sidebarFocus
+            else -> focusMemory.getValue(tab)
+        }
         memory.pending = true
     }
 
@@ -140,6 +151,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
             }
             HomeChannels.CONTENT_TYPE_REMAINING -> {
                 selectTab(Tab.Remaining)
+                openedFromSidebar = false
                 overlays = listOfNotNull(id.substringBefore(':').toLongOrNull()?.let { Overlay.Countdown(it) })
             }
             else -> return

@@ -3,6 +3,7 @@ package com.sutstudio.numberedtv.ui
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -92,6 +93,7 @@ fun TvApp(
                 null -> MainScreen(vm, lists, onExit, onYouTube, showQr)
                 Overlay.Player -> PlayerScreen(vm)
                 Overlay.Search -> SearchScreen(vm)
+                Overlay.Settings -> SettingsScreen()
                 is Overlay.Post -> PostScreen(vm, overlay.number, showQr)
                 is Overlay.Countdown -> CountdownScreen(vm, overlay.millis)
             }
@@ -119,7 +121,7 @@ private fun MainScreen(
 
     // التركيز عند الظهور: البطاقة التي رجعنا منها، وإلا القسم الحالي في القائمة
     val memory = vm.focusMemory.getValue(tab)
-    val restoring = remember { memory.pending }
+    val restoring = remember { memory.pending || vm.sidebarFocus.pending }
     LaunchedEffect(Unit) {
         if (!restoring) tabFocus.getValue(vm.tab).tryFocus()
     }
@@ -130,6 +132,16 @@ private fun MainScreen(
             if (memory.pending) {
                 memory.pending = false
                 tabFocus.getValue(tab).tryFocus()
+            }
+        }
+    }
+
+    LaunchedEffect(vm.sidebarFocus.pending) {
+        if (vm.sidebarFocus.pending) {
+            delay(400)
+            if (vm.sidebarFocus.pending) {
+                vm.sidebarFocus.pending = false
+                tabFocus.getValue(vm.tab).tryFocus()
             }
         }
     }
@@ -155,22 +167,26 @@ private fun MainScreen(
         // ---------- القائمة الجانبية ----------
         Column(
             Modifier
-                .width(236.dp)
+                .width(256.dp)
                 .fillMaxHeight()
                 .background(NColors.Surface.copy(alpha = 0.6f))
                 .onFocusChanged { sidebarFocused = it.hasFocus }
                 // الدخول من المحتوى يقف دائمًا على القسم المفتوح، فلا يتبدل القسم بالخطأ
-                .focusProperties { enter = { tabFocus.getValue(vm.tab) } }
+                .focusProperties { enter = {
+                        if (vm.sidebarFocus.restoring) FocusRequester.Default else tabFocus.getValue(vm.tab)
+                    } }
                 .focusGroup()
-                .padding(start = 32.dp, end = 14.dp, top = 24.dp, bottom = 24.dp)
+                .padding(start = 36.dp, end = 22.dp, top = 26.dp, bottom = 24.dp)
         ) {
             AsyncImage(
                 R.drawable.tv_logo,
                 "معدودات",
-                Modifier.fillMaxWidth().height(58.dp),
+                Modifier.fillMaxWidth().height(56.dp),
                 contentScale = ContentScale.Fit
             )
-            Spacer(Modifier.height(18.dp))
+            // تتقارب قليلًا فقط عندما تظهر بطاقة «قيد التشغيل»
+            val gap by animateDpAsState(if (playerState.hasMedia) 10.dp else 18.dp, label = "gap")
+            Spacer(Modifier.height(gap + 8.dp))
             Tab.entries.forEach { t ->
                 SidebarItem(
                     tab = t,
@@ -183,10 +199,21 @@ private fun MainScreen(
                         contentFocus.tryFocus()
                     }
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(gap))
             }
             Spacer(Modifier.weight(1f))
-            if (playerState.hasMedia) NowPlayingCard(playerState) { vm.open(Overlay.Player) }
+            if (playerState.hasMedia) {
+                NowPlayingCard(playerState, Modifier.remembersFocus(vm.sidebarFocus, "playing")) {
+                    vm.open(Overlay.Player, fromSidebar = true)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            TvButton(
+                "الإعدادات",
+                { vm.open(Overlay.Settings, fromSidebar = true) },
+                Modifier.fillMaxWidth().remembersFocus(vm.sidebarFocus, "settings"),
+                icon = R.drawable.ic_settings
+            )
         }
 
         // ---------- المحتوى ----------
@@ -227,11 +254,20 @@ private fun SidebarItem(tab: Tab, selected: Boolean, modifier: Modifier, onClick
             selected -> NColors.Gold
             else -> NColors.Muted
         }
-        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (tab == Tab.Live) AnimatedLiveIcon(30.dp)
-            else if (logo != 0) AsyncImage(logo, null, Modifier.size(30.dp), contentScale = ContentScale.Fit)
-            else Icon(painterResource(tab.icon()), null, Modifier.size(24.dp), tint = tint)
-            Spacer(Modifier.width(12.dp))
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // خلفية داكنة خلف الشعار حتى لا يختفي الشعار الأبيض فوق اللون الذهبي
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (focused && (logo != 0 || tab == Tab.Live)) NColors.Background else Color.Transparent),
+                contentAlignment = Alignment.Center
+            ) {
+                if (tab == Tab.Live) AnimatedLiveIcon(30.dp)
+                else if (logo != 0) AsyncImage(logo, null, Modifier.size(32.dp), contentScale = ContentScale.Fit)
+                else Icon(painterResource(tab.icon()), null, Modifier.size(24.dp), tint = tint)
+            }
+            Spacer(Modifier.width(14.dp))
             Text(tab.title, color = tint, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
@@ -239,10 +275,10 @@ private fun SidebarItem(tab: Tab, selected: Boolean, modifier: Modifier, onClick
 
 /** ما يعمل الآن؛ الضغط يفتح المشغّل بكل أدوات التحكم. */
 @Composable
-private fun NowPlayingCard(state: PlayerUi, onClick: () -> Unit) {
+private fun NowPlayingCard(state: PlayerUi, modifier: Modifier, onClick: () -> Unit) {
     TvSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         selected = true,
         container = NColors.SurfaceHigh,
         contentAlignment = Alignment.CenterStart

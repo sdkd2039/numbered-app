@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.sutstudio.numberedapp.data.Occasion
 import com.sutstudio.numberedtv.R
+import com.sutstudio.numberedtv.channels.ChannelData
 import kotlinx.coroutines.delay
 
 private fun displayName(name: String): String = when {
@@ -58,6 +59,17 @@ private fun poster(name: String): Int = when {
     name.contains("الأضحى") || name.contains("الاضحى") -> R.drawable.occasion_eid_adha
     name.contains("عشر") -> R.drawable.occasion_hajj
     else -> R.drawable.tv_banner
+}
+
+private fun hijriYear(o: Occasion): Int? = ChannelData.hijriYear(o.hijriDate)
+
+/**
+ * مناسبات السنة الهجرية الحالية فقط. بعد انتهاء آخرها (عيد الأضحى) تظهر مناسبات السنة التالية تلقائيًا.
+ */
+private fun currentYear(occasions: List<Occasion>, now: Long): List<Occasion> {
+    val upcoming = occasions.filter { it.millis > now }.sortedBy { it.millis }
+    val year = upcoming.firstOrNull()?.let(::hijriYear)
+    return upcoming.filter { hijriYear(it) == year }
 }
 
 /** الوقت الحالي، يتحدث كل ثانية على رأس الثانية. */
@@ -78,13 +90,8 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
     val occasions by vm.occasions.collectAsStateWithLifecycle()
     val memory = vm.focusMemory.getValue(Tab.Remaining)
     val now = rememberNow()
-    // أقرب أربعة مواعيد (موعد واحد لكل مناسبة) مثل الجوال
-    val upcoming = occasions
-        .filter { it.millis > now }
-        .sortedBy { it.millis }
-        .distinctBy { displayName(it.name) }
-        .take(4)
-    val year = upcoming.firstOrNull()?.hijriDate?.let { Regex("\\d{4}").find(it)?.value }
+    val upcoming = currentYear(occasions, now)
+    val year = upcoming.firstOrNull()?.let(::hijriYear)
 
     LazyColumn(
         state = listState,
@@ -172,7 +179,7 @@ fun CountdownScreen(vm: TvViewModel, millis: Long) {
     KeepScreenOn()
 
     val upcoming: List<Occasion> = remember(occasions, now / 60_000) {
-        occasions.filter { it.millis > now }.sortedBy { it.millis }
+        currentYear(occasions, now)
     }
     // المناسبة انتهت (بطاقة قديمة في الشاشة الرئيسية): نعرض الأقرب
     val index = upcoming.indexOfFirst { it.millis == current }.coerceAtLeast(0)
@@ -215,8 +222,12 @@ fun CountdownScreen(vm: TvViewModel, millis: Long) {
             TimeRow(o.millis - now, 34.sp, 14.sp, Modifier.width(620.dp))
             Spacer(Modifier.height(8.dp))
             Text("${o.hijriDate} - ${o.gregorianDate}", color = NColors.Text, fontSize = 15.sp)
+            // السهم في جهة زر الريموت نفسه: السابقة يمينًا والتالية يسارًا
             Text(
-                "◀ المناسبة التالية   ·   السابقة ▶",
+                listOfNotNull(
+                    "▶ السابقة".takeIf { index > 0 },
+                    "التالية ◀".takeIf { index < upcoming.size - 1 }
+                ).joinToString("   ·   "),
                 color = NColors.Muted,
                 fontSize = 12.sp
             )

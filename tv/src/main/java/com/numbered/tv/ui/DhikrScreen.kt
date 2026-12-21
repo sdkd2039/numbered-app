@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.Dhikr
 import com.sutstudio.numberedtv.R
+import com.sutstudio.numberedtv.TvSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -75,7 +76,7 @@ fun DhikrScreen(vm: TvViewModel, onQr: (QrContent) -> Unit) {
     val category = vm.dhikrCategory
     val list = remember(section.items, category) { section.items.filter { it.category == category } }
 
-    Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 44.dp, top = 34.dp, bottom = 28.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = 32.dp, end = 48.dp, top = 36.dp, bottom = 30.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Config.dhikrCategories.forEach { c ->
                 TvButton(c, { vm.dhikrCategory = c }, Modifier.width(120.dp), selected = c == category)
@@ -114,7 +115,7 @@ private fun DhikrCard(
     var advanceFrom by remember { mutableIntStateOf(-1) }
 
     LaunchedEffect(advanceFrom) {
-        if (advanceFrom >= 0) {
+        if (advanceFrom >= 0 && TvSettings.dhikrAutoAdvance) {
             delay(650)
             if (page == advanceFrom && page < list.size - 1) page++
             advanceFrom = -1
@@ -167,11 +168,12 @@ private fun DhikrCard(
                         Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
                         contentAlignment = Alignment.Center
                     ) {
-                        val size = when {
+                        val base = when {
                             dhikr.text.length < 120 -> 30
                             dhikr.text.length < 320 -> 25
                             else -> 21
                         }
+                        val size = base * TvSettings.dhikrTextScale
                         Text(
                             dhikr.text,
                             Modifier.fillMaxWidth().padding(vertical = 8.dp),

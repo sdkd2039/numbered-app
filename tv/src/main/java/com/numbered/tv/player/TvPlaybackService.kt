@@ -4,10 +4,12 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.sutstudio.numberedtv.MainActivity
+import com.sutstudio.numberedtv.TvSettings
 
 /** يحمل المشغّل خارج الشاشة: الإذاعة تكمل بعد زر Home، وأزرار الوسائط في الريموت تتحكم بها. */
 class TvPlaybackService : MediaSessionService() {
@@ -29,6 +31,14 @@ class TvPlaybackService : MediaSessionService() {
             .setSeekBackIncrementMs(TvPlayer.SEEK_STEP_MS)
             .setSeekForwardIncrementMs(TvPlayer.SEEK_STEP_MS)
             .build()
+
+        // «تشغيل التلاوة التالية تلقائيًا» من الإعدادات؛ التكرار المختار من المشغّل له الأولوية
+        player.addListener(object : Player.Listener {
+            override fun onEvents(p: Player, events: Player.Events) {
+                val pause = !TvSettings.autoNext && player.repeatMode == Player.REPEAT_MODE_OFF
+                if (player.pauseAtEndOfMediaItems != pause) player.pauseAtEndOfMediaItems = pause
+            }
+        })
 
         val openApp = PendingIntent.getActivity(
             this,

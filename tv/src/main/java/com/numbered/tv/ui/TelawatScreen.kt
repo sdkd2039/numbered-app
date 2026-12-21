@@ -51,10 +51,10 @@ import com.sutstudio.numberedapp.data.Telawa
 import com.sutstudio.numberedtv.R
 import com.sutstudio.numberedtv.player.PlayerUi
 
-val ScreenPadding = PaddingValues(start = 28.dp, end = 44.dp, top = 34.dp, bottom = 44.dp)
+val ScreenPadding = PaddingValues(start = 32.dp, end = 48.dp, top = 36.dp, bottom = 48.dp)
 
 /** المسافة بين البطاقات في كل الأقسام. */
-val CardGap = 22.dp
+val CardGap = 26.dp
 
 @Composable
 fun Loading() {
@@ -121,7 +121,7 @@ private fun TelawaCard(
 ) {
     TvSurface(
         onClick = onClick,
-        modifier = modifier.height(156.dp),
+        modifier = modifier.height(166.dp),
         selected = isCurrent,
         shape = RoundedCornerShape(18.dp),
         contentAlignment = Alignment.TopStart
@@ -149,7 +149,7 @@ private fun TelawaCard(
                     )
                 }
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Text(
                     telawa.title,
                     color = NColors.Text,

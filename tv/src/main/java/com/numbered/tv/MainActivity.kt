@@ -125,9 +125,11 @@ class MainActivity : ComponentActivity() {
         vm.onResume()
     }
 
-    /** المرئي يتوقف عند مغادرة التطبيق، والإذاعة تكمل في الخلفية. */
+    /** المرئي يتوقف عند مغادرة التطبيق، والإذاعة تكمل في الخلفية (حسب الإعدادات). */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations && vm.player.state.value.kind != MediaKind.Radio) vm.player.pause()
+        if (isChangingConfigurations) return
+        val radio = vm.player.state.value.kind == MediaKind.Radio
+        if (!radio || !TvSettings.radioInBackground) vm.player.pause()
     }
 }
