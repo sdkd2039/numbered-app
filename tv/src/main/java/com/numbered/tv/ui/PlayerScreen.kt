@@ -110,14 +110,20 @@ fun PlayerScreen(
         // التلاوة والإذاعة تكملان مع التصفح
         vm.closeOverlay()
     }
-    BackHandler {
+    fun back() {
         if (controls && !pinned && state.isPlaying) controls = false else close()
     }
+    BackHandler { back() }
 
     fun onKey(e: KeyEvent): Boolean {
         if (e.isDown) activity++
         val code = e.nativeKeyEvent.keyCode
         when (e.key) {
+            // Compose ينقل التركيز من الزر إلى الشاشة عند الرجوع ويستهلك الضغطة، فنعالجها هنا أولًا
+            Key.Back, Key.Escape -> {
+                if (!e.isDown) back()
+                return true
+            }
             Key.ChannelUp, Key.PageUp -> {
                 if (e.isDown) player.next()
                 return true
