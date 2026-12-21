@@ -115,7 +115,7 @@ private fun GlowingBackdrop() {
         Modifier
             .width(900.dp)
             .graphicsLayer {
-                alpha = 0.42f
+                alpha = 0.2f
                 // طبقة مستقلة حتى يلوّن التوهج حروف الشعار فقط لا ما خلفها
                 compositingStrategy = CompositingStrategy.Offscreen
             }
@@ -153,7 +153,7 @@ private fun SettingRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().height(58.dp),
         // شبه شفافة ليظهر الشعار خلفها
-        container = NColors.Surface.copy(alpha = 0.84f),
+        container = NColors.Surface.copy(alpha = 0.88f),
         focusedContainer = NColors.SurfaceHigh.copy(alpha = 0.92f),
         focusScale = 1.02f,
         contentAlignment = Alignment.CenterStart
