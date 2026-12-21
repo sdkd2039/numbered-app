@@ -13,8 +13,8 @@ android {
         applicationId 'com.sutstudio.numberedtv'
         minSdk 21
         targetSdk 34
-        versionCode 25
-        versionName '2.0.5'
+        versionCode 26
+        versionName '2.0.6'
     }
 
     // نسخة الإصدار أسرع بكثير على التلفزيون من نسخة debug. توقيعها هنا للتجربة فقط؛

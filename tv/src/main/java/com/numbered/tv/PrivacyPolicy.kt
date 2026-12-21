@@ -18,10 +18,14 @@ data class PolicySection(val title: String, val blocks: List<PolicyBlock>)
 
 data class Policy(val updated: String, val sections: List<PolicySection>)
 
-/** سياسة الخصوصية من صفحة الموقع نفسها، مع آخر نسخة محفوظة ونسخة مضمّنة تعمل بدون إنترنت. */
+/**
+ * سياسة الخصوصية من صفحة الموقع نفسها، مع آخر نسخة محفوظة ونسخة مضمّنة تعمل بدون إنترنت.
+ * ما يخص الإشعارات (OneSignal) لا يظهر هنا لأن تطبيق التلفزيون لا يستخدمها؛ يبقى في الموقع لتطبيق الجوال.
+ */
 object PrivacyPolicy {
 
     private const val URL = Config.SITE_URL + "Privacy-Policy"
+    private const val NOTIFICATIONS = "الإشعارات"
     private const val CACHE = "privacy-policy.html"
     private const val ASSET = "pages/privacy-policy.html"
 
@@ -70,7 +74,11 @@ object PrivacyPolicy {
                 .split('\u0000')
                 .map(::text)
                 .filter { it.isNotEmpty() && it != "•" }
-            if (title.isEmpty() || paragraphs.isEmpty()) null else PolicySection(title, blocks(paragraphs))
+            if (title.isEmpty() || paragraphs.isEmpty() || title == NOTIFICATIONS) null
+            else PolicySection(
+                title,
+                blocks(paragraphs).filterNot { it is PolicyBlock.Bullet && NOTIFICATIONS in it.text }
+            )
         }.toList()
         if (sections.isEmpty()) return null
         return Policy(UPDATED.find(html)?.value?.let(::text).orEmpty(), sections)

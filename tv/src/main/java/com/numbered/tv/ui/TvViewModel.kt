@@ -192,7 +192,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
         if (id.startsWith(HomeChannels.LIVE_RADIO)) {
             val s = lineup.radios.firstOrNull { it.name == name } ?: return
             memory.key = "radio:" + s.url
-            player.play(radioItems(lineup.radios), lineup.radios.indexOf(s))
+            player.play(listOf(radioItem(s)), 0)
             open(Overlay.Player)
         } else {
             val index = lineup.channels.indexOfFirst { it.name == name }
@@ -203,19 +203,18 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun radioItems(radios: List<RadioStation>) = radios.map {
-        PlayItem(MediaKind.Radio.prefix + it.url, it.name, "بث مباشر", it.url, it.logo.ifBlank { null })
-    }
+    /** كل إذاعة تعمل وحدها، بلا «التالي» و«السابق» إلى إذاعة أخرى. */
+    private fun radioItem(s: RadioStation) =
+        PlayItem(MediaKind.Radio.prefix + s.url, s.name, "بث مباشر", s.url, s.logo.ifBlank { null })
 
     fun playRadio(s: RadioStation) {
-        val radios = _live.value.radios
         val id = MediaKind.Radio.prefix + s.url
         val state = player.state.value
         if (state.mediaId == id && state.wantsToPlay && state.error == null) {
             player.pause()
             return
         }
-        player.play(radioItems(radios), radios.indexOf(s))
+        player.play(listOf(radioItem(s)), 0)
     }
 
     // ---------- التحديث ----------
