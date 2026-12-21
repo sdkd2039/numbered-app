@@ -18,3 +18,18 @@ fetch app/src/main/res/drawable-nodpi/logo_pulse.png     "throb%20equipment.png"
 fetch app/src/main/res/drawable-nodpi/logo_numbered.png  "numbered.png"
 fetch app/src/main/res/raw/splash_intro.gif              "Counted%20(1).gif"
 fetch app/src/main/assets/fonts/TheYearofHandicrafts-Bold.otf "TheYearofHandicrafts-Bold.otf"
+
+# نسخة التلفزيون: نفس شعارات الأقسام، ومقدمة GIF العرضية. اختيارية؛ التطبيق يُبنى ويعمل بدونها.
+mkdir -p tv/src/main/res/drawable-nodpi tv/src/main/res/raw
+for logo in telawat remaining dhikr pulse; do
+  cp "app/src/main/res/drawable-nodpi/logo_$logo.png" tv/src/main/res/drawable-nodpi/
+done
+tv_intro=tv/src/main/res/raw/splash_intro.gif
+if [ ! -s "$tv_intro" ]; then
+  if curl -fsSL --retry 3 "$BASE/Counted%20(3).gif" -o "$tv_intro.tmp"; then
+    mv "$tv_intro.tmp" "$tv_intro"
+  else
+    rm -f "$tv_intro.tmp"
+    echo "TV intro unavailable; using the bundled logo"
+  fi
+fi

@@ -2,6 +2,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
@@ -12,8 +13,12 @@ android {
         applicationId 'com.sutstudio.numberedtv'
         minSdk 21
         targetSdk 34
-        versionCode 8
-        versionName '1.0.8'
+        versionCode 20
+        versionName '2.0.0'
+    }
+
+    buildFeatures {
+        compose true
     }
 
     compileOptions {
@@ -23,6 +28,10 @@ android {
 
     kotlinOptions {
         jvmTarget = '17'
+        freeCompilerArgs += [
+            '-opt-in=androidx.compose.ui.ExperimentalComposeUiApi',
+            '-opt-in=androidx.compose.foundation.ExperimentalFoundationApi'
+        ]
     }
 
     sourceSets {
@@ -30,12 +39,38 @@ android {
             // ملفا CSV (الأذكار والمتبقي) موجودان في assets وحدة :app.
             // نستخدمهما كمصدر واحد بدل نسخهما، فيبقيان متطابقين في التطبيقين.
             assets.srcDir '../app/src/main/assets'
+
+            // طبقة البيانات نفسها في تطبيق الجوال (الشيت، نبض العدة، البث، عدّاد الأذكار).
+            // أي تعديل على مصادر المحتوى هناك ينطبق على التلفزيون تلقائيًا.
+            java.srcDir '../app/src/main/java/com/numbered/app/data'
         }
     }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
+    // ===== الواجهة الأصلية (نفس إصدارات تطبيق الجوال) =====
+    implementation platform('androidx.compose:compose-bom:2024.10.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // ===== المشغّل (تلاوات + إذاعات) =====
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-session:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+
+    // ===== الصور =====
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+    implementation 'io.coil-kt:coil-gif:2.7.0'
+
+    // رمز QR للمشاركة مع الجوال (3.3.3 يعمل على أندرويد 5 فأعلى)
+    implementation 'com.google.zxing:core:3.3.3'
 
     // قنوات وبطاقات الشاشة الرئيسية في Android TV (Preview Channels / Preview Programs)
     implementation 'androidx.tvprovider:tvprovider:1.0.0'

@@ -2,3 +2,5 @@
 app/src/main/res/drawable-nodpi/logo_*.png
 app/src/main/res/raw/splash_intro.gif
 app/src/main/assets/fonts/TheYearofHandicrafts-Bold.otf
+tv/src/main/res/drawable-nodpi/logo_*.png
+tv/src/main/res/raw/splash_intro.gif

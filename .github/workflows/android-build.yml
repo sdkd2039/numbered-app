@@ -3,7 +3,7 @@ name: Android build check
 
 on:
   push:
-    branches: [main, native-app]
+    branches: [main, native-app, feature/tv-native-app]
   workflow_dispatch:
 
 jobs:
@@ -38,7 +38,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew :app:assembleDebug --console=plain --stacktrace 2>&1 | tee build.log
+          ./gradlew :app:assembleDebug :tv:assembleDebug --console=plain --stacktrace 2>&1 | tee build.log
 
       - name: Report build errors
         if: failure()
@@ -74,3 +74,9 @@ jobs:
         with:
           name: numbered-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: numbered-tv-debug-apk
+          path: tv/build/outputs/apk/debug/*.apk

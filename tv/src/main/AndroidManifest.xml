@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- استمرار الإذاعة عند الخروج إلى الشاشة الرئيسية -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- نشر القنوات والبطاقات في الشاشة الرئيسية لـ Android TV -->
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
@@ -18,6 +23,16 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
+    <!-- الميكروفون والبحث الصوتي اختياريان -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".NumberedTvApplication"
         android:allowBackup="false"
@@ -26,12 +41,13 @@
         android:banner="@drawable/tv_banner"
         android:usesCleartextTraffic="false"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.NumberedTv">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
             android:screenOrientation="landscape">
 
             <!-- التشغيل من مشغّلات أندرويد المعتادة -->
@@ -47,6 +63,23 @@
             </intent-filter>
 
         </activity>
+
+        <!-- قنوات يوتيوب المضافة من ورقة «بث مباشر» -->
+        <activity
+            android:name=".YouTubeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
+            android:screenOrientation="landscape" />
+
+        <!-- خدمة التشغيل: أزرار الوسائط في الريموت وبطاقة «قيد التشغيل» -->
+        <service
+            android:name=".player.TvPlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <!-- نافذة موافقة المستخدم على إضافة القنوات إلى الشاشة الرئيسية (بلا واجهة خاصة) -->
         <activity

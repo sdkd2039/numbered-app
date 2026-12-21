@@ -170,6 +170,9 @@ workflows:
             echo "android.enableJetifier=true" >> gradle.properties
           fi
 
+          echo "=== Fetching site assets (logos, TV intro, font) ==="
+          bash scripts/fetch-site-assets.sh || echo "Site assets unavailable; building with bundled artwork"
+
           chmod +x gradlew
           ./gradlew --version
           ./gradlew :tv:assembleDebug --stacktrace

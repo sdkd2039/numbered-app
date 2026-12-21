@@ -305,7 +305,7 @@ object HomeChannels {
         }
     }
 
-    /** الضغط على البطاقة يفتح MainActivity (الـ WebView كما هو) مع تمرير نوع المحتوى ومعرّفه في الـ Intent. */
+    /** الضغط على البطاقة يفتح MainActivity مع تمرير نوع المحتوى ومعرّفه في الـ Intent. */
     private fun programIntentUri(context: Context, type: String, id: String): Uri {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("numberedtv://$type/${Uri.encode(id)}"))
             .setClass(context, MainActivity::class.java)
