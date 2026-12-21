@@ -10,6 +10,7 @@ import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.ContentRepository
 import com.sutstudio.numberedapp.data.Dhikr
 import com.sutstudio.numberedapp.data.DhikrCounter
+import com.sutstudio.numberedapp.data.LiveChannel
 import com.sutstudio.numberedapp.data.LiveLineup
 import com.sutstudio.numberedapp.data.LiveResolver
 import com.sutstudio.numberedapp.data.Occasion
@@ -44,6 +45,7 @@ sealed interface Overlay {
     data object Player : Overlay
     data object Search : Overlay
     data object Settings : Overlay
+    data object Privacy : Overlay
     data class Post(val number: Int) : Overlay
     data class Countdown(val millis: Long) : Overlay
 }
@@ -91,6 +93,15 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
     /** الأزرار السفلية في القائمة: «قيد التشغيل» و«الإعدادات». */
     val sidebarFocus = FocusMemory()
     private var openedFromSidebar = false
+    val settingsFocus = FocusMemory()
+
+    /** قناة يوتيوب مطلوبة من بطاقة الشاشة الرئيسية؛ تفتحها الواجهة ثم تصفّرها. */
+    var pendingChannel by mutableStateOf<Pair<List<LiveChannel>, Int>?>(null)
+        private set
+
+    fun channelOpened() {
+        pendingChannel = null
+    }
 
     private var lastLiveCheck = 0L
     private var lastRefresh = 0L
@@ -127,6 +138,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
         // نرجع إلى البطاقة نفسها التي فتحنا منها
         val memory = when {
             overlay == Overlay.Search -> searchFocus
+            overlay == Overlay.Settings -> settingsFocus
             openedFromSidebar -> sidebarFocus
             else -> focusMemory.getValue(tab)
         }
@@ -154,6 +166,12 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
                 openedFromSidebar = false
                 overlays = listOfNotNull(id.substringBefore(':').toLongOrNull()?.let { Overlay.Countdown(it) })
             }
+            HomeChannels.CONTENT_TYPE_LIVE -> {
+                selectTab(Tab.Live)
+                openedFromSidebar = false
+                overlays = emptyList()
+                viewModelScope.launch { startLive(id) }
+            }
             else -> return
         }
         showIntro = false
@@ -166,6 +184,29 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
         open(Overlay.Player)
     }
 
+    /** بطاقة «البث المباشر» في الشاشة الرئيسية: تشغيل فوري بالرابط الموجود في الورقة. */
+    private suspend fun startLive(id: String) {
+        val lineup = withContext(Dispatchers.IO) { liveResolver.cachedLineup() }
+        val name = id.substringAfter(':')
+        val memory = focusMemory.getValue(Tab.Live)
+        if (id.startsWith(HomeChannels.LIVE_RADIO)) {
+            val s = lineup.radios.firstOrNull { it.name == name } ?: return
+            memory.key = "radio:" + s.url
+            player.play(radioItems(lineup.radios), lineup.radios.indexOf(s))
+            open(Overlay.Player)
+        } else {
+            val index = lineup.channels.indexOfFirst { it.name == name }
+            if (index < 0) return
+            memory.key = "ch:$name"
+            player.pause()
+            pendingChannel = lineup.channels to index
+        }
+    }
+
+    private fun radioItems(radios: List<RadioStation>) = radios.map {
+        PlayItem(MediaKind.Radio.prefix + it.url, it.name, "بث مباشر", it.url, it.logo.ifBlank { null })
+    }
+
     fun playRadio(s: RadioStation) {
         val radios = _live.value.radios
         val id = MediaKind.Radio.prefix + s.url
@@ -174,12 +215,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
             player.pause()
             return
         }
-        player.play(
-            radios.map {
-                PlayItem(MediaKind.Radio.prefix + it.url, it.name, "بث مباشر", it.url, it.logo.ifBlank { null })
-            },
-            radios.indexOf(s)
-        )
+        player.play(radioItems(radios), radios.indexOf(s))
     }
 
     // ---------- التحديث ----------
@@ -200,7 +236,11 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun refreshLive() {
         lastLiveCheck = System.currentTimeMillis()
         val fresh = liveResolver.refresh(_live.value)
-        if (fresh != _live.value) _live.value = fresh
+        if (fresh != _live.value) {
+            _live.value = fresh
+            // إذاعة أو قناة جديدة في الورقة: نحدّث بطاقات الشاشة الرئيسية
+            HomeChannels.scheduleSync(getApplication())
+        }
     }
 
     fun refreshTelawat() = viewModelScope.launch {

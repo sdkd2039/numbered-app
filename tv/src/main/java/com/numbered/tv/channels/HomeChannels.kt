@@ -20,13 +20,15 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
+import com.sutstudio.numberedapp.data.LiveResolver
 import com.sutstudio.numberedtv.MainActivity
 import com.sutstudio.numberedtv.R
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * قناتان في الشاشة الرئيسية لـ Android TV (Preview Channels):
+ * ثلاث قنوات في الشاشة الرئيسية لـ Android TV (Preview Channels):
+ *  - البث المباشر: بطاقة لكل إذاعة وقناة في ورقة «بث مباشر»، والضغط يبدأ التشغيل فورًا.
  *  - الذكر: ثلاث بطاقات للفئات (الصباح والمساء والمنوعة).
  *  - المتبقي: بطاقة لكل مناسبة قادمة مع العد التنازلي.
  *
@@ -39,6 +41,9 @@ object HomeChannels {
     const val EXTRA_CONTENT_ID = "com.sutstudio.numberedtv.extra.CONTENT_ID"
     const val CONTENT_TYPE_DHIKR = "dhikr"
     const val CONTENT_TYPE_REMAINING = "remaining"
+    const val CONTENT_TYPE_LIVE = "live"
+    const val LIVE_RADIO = "radio:"
+    const val LIVE_CHANNEL = "channel:"
 
     private const val TAG = "HomeChannels"
     private const val PREFS = "home_channels"
@@ -47,6 +52,12 @@ object HomeChannels {
     private const val LOGO_SAMPLE_SIZE = 8 // 2048px -> 256px
 
     private class ChannelSpec(val key: String, val name: String, val description: String)
+
+    private val LIVE_CHANNEL_SPEC = ChannelSpec(
+        key = "numbered_live",
+        name = "البث المباشر",
+        description = "إذاعات وقنوات القرآن الكريم والسنة النبوية"
+    )
 
     private val DHIKR_CHANNEL = ChannelSpec(
         key = "numbered_dhikr",
@@ -59,6 +70,8 @@ object HomeChannels {
         name = "المتبقي",
         description = "المناسبات القادمة والعد التنازلي"
     )
+
+    private val ALL_CHANNELS get() = listOf(LIVE_CHANNEL_SPEC, DHIKR_CHANNEL, REMAINING_CHANNEL)
 
     private class Card(
         val internalId: String,
@@ -143,6 +156,7 @@ object HomeChannels {
         val channels = ensureChannels(app)
         val now = System.currentTimeMillis()
 
+        channels[LIVE_CHANNEL_SPEC.key]?.let { syncPrograms(app, it.id, buildLiveCards(app)) }
         channels[DHIKR_CHANNEL.key]?.let { channel ->
             buildDhikrCards(app)?.let { syncPrograms(app, channel.id, it) }
         }
@@ -158,7 +172,7 @@ object HomeChannels {
         val helper = PreviewChannelHelper(context)
         val existing = queryOwnChannels(context).mapNotNull { it.internalProviderId }.toSet()
 
-        for (spec in listOf(DHIKR_CHANNEL, REMAINING_CHANNEL)) {
+        for (spec in ALL_CHANNELS) {
             if (spec.key !in existing) {
                 helper.publishChannel(buildChannel(context, spec))
             }
@@ -167,7 +181,7 @@ object HomeChannels {
         val result = LinkedHashMap<String, Channel>()
         for (channel in queryOwnChannels(context)) {
             val key = channel.internalProviderId ?: continue
-            if (key == DHIKR_CHANNEL.key || key == REMAINING_CHANNEL.key) result[key] = channel
+            if (ALL_CHANNELS.any { it.key == key }) result[key] = channel
         }
         return result
     }
@@ -217,6 +231,37 @@ object HomeChannels {
             Log.w(TAG, "Could not read $path", e)
             null
         }
+
+    /** بنفس محتوى الورقة وترتيبها (آخر نسخة محفوظة منها). */
+    private fun buildLiveCards(context: Context): List<Card> {
+        val lineup = LiveResolver(context).cachedLineup()
+        val items = lineup.radios.map { Triple(LIVE_RADIO, it.name, "استمع الآن") } +
+            lineup.channels.map { Triple(LIVE_CHANNEL, it.name, "شاهد الآن") }
+        return items.distinctBy { it.first + it.second }.mapIndexed { index, (kind, name, action) ->
+            val poster = livePoster(kind, name)
+            Card(
+                internalId = "live:$kind$name:poster:$poster",
+                title = name,
+                description = action,
+                type = TvContractCompat.PreviewProgramColumns.TYPE_CLIP,
+                weight = items.size - index,
+                intentUri = programIntentUri(context, CONTENT_TYPE_LIVE, kind + name),
+                posterResId = poster
+            )
+        }
+    }
+
+    /** ما يضاف للورقة لاحقًا يأخذ البطاقة العامة. */
+    private fun livePoster(kind: String, name: String): Int {
+        val quran = name.contains("القرآن") || name.contains("القران")
+        return when {
+            kind == LIVE_RADIO && quran -> R.drawable.live_radio_quran
+            kind == LIVE_RADIO && name.contains("نداء") -> R.drawable.live_radio_nida
+            kind == LIVE_CHANNEL && quran -> R.drawable.live_channel_quran
+            kind == LIVE_CHANNEL && name.contains("السنة") -> R.drawable.live_channel_sunnah
+            else -> R.drawable.live_generic
+        }
+    }
 
     /** null = تعذّرت قراءة الملف، فلا نمس البطاقات الموجودة. */
     private fun buildDhikrCards(context: Context): List<Card>? {

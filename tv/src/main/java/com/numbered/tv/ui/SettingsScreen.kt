@@ -25,7 +25,7 @@ import com.sutstudio.numberedtv.TvSettings
 
 /** الإعدادات: موافق يغيّر الخيار مباشرة، ورجوع يغلق. */
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(vm: TvViewModel) {
     val context = LocalContext.current
     val first = remember { FocusRequester() }
     val version = remember {
@@ -35,13 +35,13 @@ fun SettingsScreen() {
             ""
         }
     }
-    LaunchedEffect(Unit) { first.tryFocus() }
+    LaunchedEffect(Unit) { if (!vm.settingsFocus.pending) first.tryFocus() }
 
     Column(
-        Modifier.fillMaxSize().padding(vertical = 32.dp),
+        Modifier.fillMaxSize().padding(vertical = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.width(640.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.width(640.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ScreenTitle("الإعدادات")
             SettingRow(
                 "تشغيل التلاوة التالية تلقائيًا",
@@ -69,11 +69,17 @@ fun SettingsScreen() {
                 onClick = TvSettings::cycleDhikrTextSize
             )
             SettingRow(
-                "حركة الشعار عند الفتح",
-                "يمكن أيضًا تخطيها بزر موافق",
+                "مقدمة الشعار عند الفتح",
+                "يمكنك تخطيها بكل سهولة",
                 onOff(TvSettings.intro),
                 onClick = TvSettings::toggleIntro
             )
+            SettingRow(
+                "سياسة الخصوصية",
+                "خصوصيتك محل اهتمامنا، اطّلع على التفاصيل",
+                "عرض",
+                Modifier.remembersFocus(vm.settingsFocus, "privacy")
+            ) { vm.open(Overlay.Privacy) }
             if (version.isNotEmpty()) {
                 Text("معدودات للتلفزيون · الإصدار $version", color = NColors.Muted, fontSize = 13.sp)
             }
@@ -93,7 +99,7 @@ private fun SettingRow(
 ) {
     TvSurface(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(60.dp),
+        modifier = modifier.fillMaxWidth().height(58.dp),
         focusScale = 1.02f,
         contentAlignment = Alignment.CenterStart
     ) {

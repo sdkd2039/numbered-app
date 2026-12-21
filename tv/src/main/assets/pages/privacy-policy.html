@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101820">
+
+<title>سياسة الخصوصية | معدودات</title>
+<meta name="description" content="سياسة الخصوصية لتطبيق معدودات وموقعه الإلكتروني.">
+
+<link rel="preconnect" href="https://file.garden">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+
+<style>
+@font-face {
+  font-family: "NumberedFont";
+  src: url("https://file.garden/aoLQp-Z9knG33grX/%D8%B4%D8%B9%D8%A7%D8%B1%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B5%D9%88%D8%B1/TheYearofHandicrafts-Bold.otf")
+  format("opentype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --background: #101820;
+  --surface: #18232d;
+  --surface-light: #202e39;
+  --text: #f3f5f6;
+  --muted: #aebbc5;
+  --accent: #d6b878;
+  --border: rgba(255,255,255,.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 115px;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(214,184,120,.08),
+      transparent 36%
+    ),
+    var(--background);
+
+  color: var(--text);
+  font-family: "NumberedFont", Tahoma, Arial, sans-serif;
+  line-height: 2;
+  direction: rtl;
+}
+
+/* =================================
+   الشريط العلوي الثابت
+================================= */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 88px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  padding: 9px 20px;
+  direction: ltr;
+
+  background: rgba(16,24,32,.96);
+  border-bottom: 1px solid rgba(214,184,120,.20);
+  box-shadow: 0 5px 22px rgba(0,0,0,.20);
+  backdrop-filter: blur(14px);
+}
+
+/* الشعار دون مربع أو إطار */
+.site-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  width: 200px;
+  height: 70px;
+  padding: 5px 0;
+
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* =================================
+   المحتوى الرئيسي
+================================= */
+
+.container {
+  width: min(900px, calc(100% - 32px));
+  margin: auto;
+  padding: 116px 0 35px;
+}
+
+/* رأس الصفحة */
+
+.hero {
+  text-align: center;
+  padding: 38px 20px;
+  margin-bottom: 28px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(214,184,120,.09),
+    rgba(24,35,45,.85)
+  );
+
+  border: 1px solid var(--border);
+  border-radius: 26px;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(28px, 5vw, 43px);
+  line-height: 1.5;
+}
+
+.hero p {
+  color: var(--muted);
+  margin: 15px auto 0;
+  max-width: 620px;
+  font-size: 15px;
+}
+
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-top: 22px;
+  padding: 8px 17px;
+
+  color: var(--accent);
+  background: rgba(214,184,120,.09);
+  border: 1px solid rgba(214,184,120,.2);
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+/* =================================
+   أقسام سياسة الخصوصية
+================================= */
+
+.policy-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 25px 28px;
+  margin-bottom: 17px;
+
+  transition: border-color .25s ease;
+}
+
+.policy-section:hover {
+  border-color: rgba(214,184,120,.35);
+}
+
+.policy-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  color: var(--accent);
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+
+.section-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  background: rgba(214,184,120,.12);
+  border-radius: 13px;
+  font-size: 16px;
+}
+
+.section-icon {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.policy-section p {
+  color: var(--muted);
+  margin: 0 0 13px;
+  font-size: 15px;
+}
+
+.policy-section p:last-child {
+  margin-bottom: 0;
+}
+
+.policy-section ul {
+  color: var(--muted);
+  padding-right: 23px;
+  margin: 8px 0;
+  font-size: 15px;
+}
+
+.policy-section li {
+  padding-right: 5px;
+  margin-bottom: 8px;
+}
+
+.policy-section li::marker {
+  color: var(--accent);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* =================================
+   بطاقة التواصل
+================================= */
+
+.contact-card {
+  text-align: right;
+  direction: rtl;
+
+  background: var(--surface-light);
+  border: 1px solid rgba(214,184,120,.25);
+  border-radius: 20px;
+
+  padding: 27px 25px;
+  margin-top: 20px;
+}
+
+.contact-label {
+  color: var(--muted);
+  font-size: 15px;
+  margin: 0 0 17px;
+}
+
+/* عناصر التواصل */
+
+.contact-item {
+  margin-top: 22px;
+}
+
+.contact-item-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.contact-item-title svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* بطاقة البريد */
+
+.email-link {
+  display: inline-block;
+  direction: ltr;
+  text-align: left;
+
+  padding: 11px 16px;
+
+  background: rgba(214,184,120,.09);
+  border: 1px solid rgba(214,184,120,.22);
+  border-radius: 12px;
+
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  max-width: 100%;
+
+  transition: .25s ease;
+}
+
+.email-link:hover {
+  background: rgba(214,184,120,.15);
+  border-color: var(--accent);
+}
+
+/* =================================
+   بطاقة الموقع الرسمية الكبيرة
+================================= */
+
+.website-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  width: 100%;
+  min-height: 88px;
+
+  margin-top: 12px;
+  padding: 19px 20px;
+
+  direction: rtl;
+
+  background: rgba(214,184,120,.09);
+  border: 1px solid rgba(214,184,120,.28);
+  border-radius: 15px;
+
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    transform .25s ease;
+}
+
+.website-box:hover {
+  background: rgba(214,184,120,.14);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.website-box a {
+  direction: ltr;
+  text-align: left;
+
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.website-box svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =================================
+   التذييل
+================================= */
+
+footer {
+  text-align: center;
+  color: #84929c;
+  padding: 30px 10px 15px;
+  font-size: 13px;
+}
+
+/* =================================
+   تحسين عرض الجوال
+================================= */
+
+@media (max-width: 600px) {
+
+  .site-header {
+    height: 82px;
+    padding: 8px 12px;
+  }
+
+  .site-logo {
+    width: 200px;
+    height: 64px;
+    padding: 5px 0;
+  }
+
+  .container {
+    width: calc(100% - 24px);
+    padding-top: 105px;
+  }
+
+  .hero {
+    padding: 30px 14px;
+    border-radius: 20px;
+  }
+
+  .policy-section {
+    padding: 20px 17px;
+    border-radius: 17px;
+  }
+
+  .policy-section h2 {
+    font-size: 18px;
+    gap: 9px;
+  }
+
+  .section-number {
+    width: 38px;
+    height: 38px;
+  }
+
+  .policy-section p,
+  .policy-section ul {
+    font-size: 14px;
+  }
+
+  .contact-card {
+    padding: 22px 17px;
+  }
+
+  .email-link {
+    font-size: 13px;
+    padding: 10px 11px;
+  }
+
+  .website-box {
+    min-height: 82px;
+    padding: 16px;
+  }
+
+  .website-box a {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- الشريط العلوي الثابت -->
+<header class="site-header">
+
+  <a class="site-logo"
+     href="https://numbered.casacam.net/"
+     aria-label="موقع معدودات">
+
+    <img
+      src="https://raw.githubusercontent.com/sdkd2039/Numbered/refs/heads/main/T401783946968724.png"
+      alt="شعار معدودات">
+
+  </a>
+
+</header>
+
+<main class="container">
+
+  <!-- رأس الصفحة -->
+  <header class="hero">
+
+    <h1>سياسة الخصوصية</h1>
+
+    <p>
+      نحرص في معدودات على احترام خصوصيتك وتوضيح كيفية
+      التعامل مع المعلومات المرتبطة باستخدام خدماتنا.
+    </p>
+
+    <span class="updated">
+      <svg width="18" height="18" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M16 3v4M8 3v4M3 10h18"/>
+      </svg>
+
+      آخر تحديث: 19 نوفمبر 2026
+    </span>
+
+  </header>
+
+  <!-- 01 المقدمة -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">01</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+
+      مقدمة
+    </h2>
+
+    <p>
+      مرحباً بك في معدودات. توضح سياسة الخصوصية هذه كيفية التعامل
+      مع المعلومات عند استخدام تطبيق معدودات وموقعه الإلكتروني
+      والخدمات المرتبطة به.
+    </p>
+
+    <p>
+      نحرص على الشفافية واحترام خصوصية المستخدمين، ونسعى إلى
+      تقليل المعلومات التي تتم معالجتها إلى الحد اللازم لتشغيل الخدمات.
+    </p>
+
+  </section>
+
+  <!-- 02 الحسابات والمعلومات الشخصية -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">02</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>
+      </svg>
+
+      الحسابات والمعلومات الشخصية
+    </h2>
+
+    <p>
+      لا يتطلب تطبيق معدودات إنشاء حساب أو تسجيل الدخول لاستخدام
+      وظائفه الأساسية، ولا يطلب من المستخدم تقديم اسمه أو رقم هاتفه
+      أو كلمة مروره لإنشاء حساب.
+    </p>
+
+    <p>
+      وقد تتم معالجة معلومات تقنية مرتبطة بتشغيل التطبيق أو الموقع
+      والخدمات المستخدمة فيه، وفقاً لما هو موضح في هذه السياسة.
+    </p>
+
+  </section>
+
+  <!-- 03 المعلومات التقنية -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">03</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <rect x="5" y="2" width="14" height="20" rx="2"/>
+        <path d="M9 18h6M9 5h6"/>
+      </svg>
+
+      المعلومات التقنية
+    </h2>
+
+    <p>
+      قد تتم معالجة بعض المعلومات التقنية بصورة تلقائية عند استخدام
+      التطبيق أو الموقع، بحسب الخدمات وإعداداتها، ومنها:
+    </p>
+
+    <ul>
+      <li>معلومات تقنية عن الجهاز ونظام التشغيل.</li>
+      <li>معرّفات تقنية مرتبطة بخدمات الإشعارات.</li>
+      <li>معلومات الاتصال بالخوادم لأغراض التشغيل والحماية.</li>
+      <li>معلومات تقنية تساعد على تشخيص الأخطاء وتحسين الخدمة.</li>
+    </ul>
+
+  </section>
+
+  <!-- 04 الإشعارات -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">04</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+        <path d="M10 21h4"/>
+      </svg>
+
+      الإشعارات
+    </h2>
+
+    <p>
+      قد يستخدم تطبيق معدودات خدمة OneSignal لتشغيل وإرسال
+      الإشعارات إلى الأجهزة التي تسمح باستقبالها.
+    </p>
+
+    <p>
+      قد تعالج هذه الخدمة معرّفات الاشتراك ومعلومات تقنية ضرورية
+      لإدارة الإشعارات وإيصالها.
+    </p>
+
+    <p>
+      يمكن للمستخدم التحكم في الإشعارات أو إيقافها من إعدادات جهازه.
+    </p>
+
+    <p>
+      لمزيد من المعلومات:
+
+      <a href="https://onesignal.com/privacy_policy"
+         target="_blank"
+         rel="noopener noreferrer">
+        سياسة خصوصية OneSignal
+      </a>
+    </p>
+
+  </section>
+
+  <!-- 05 الخدمات الخارجية -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">05</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+      </svg>
+
+      الخدمات والأطراف الخارجية
+    </h2>
+
+    <p>
+      قد يعتمد التطبيق أو الموقع على خدمات خارجية لتقديم بعض الوظائف،
+      مثل خدمات الإشعارات والاستضافة وعرض المحتوى.
+    </p>
+
+    <p>
+      تخضع معالجة المعلومات لدى هذه الخدمات لسياسات الخصوصية الخاصة
+      بمزوديها، وقد تختلف طبيعة المعلومات بحسب الخدمة المستخدمة.
+    </p>
+
+  </section>
+
+  <!-- 06 ملفات تعريف الارتباط -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">06</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M3 6h18M5 6l1 14h12l1-14"/>
+        <path d="M9 6V4h6v2M10 11v5M14 11v5"/>
+      </svg>
+
+      ملفات تعريف الارتباط
+    </h2>
+
+    <p>
+      قد يستخدم الموقع أو بعض الخدمات المضمنة فيه ملفات تعريف الارتباط
+      أو تقنيات مشابهة لأغراض التشغيل وحفظ التفضيلات وتحسين تجربة
+      الاستخدام، بحسب إعدادات الخدمات المستخدمة.
+    </p>
+
+    <p>
+      يمكن للمستخدم إدارة ملفات تعريف الارتباط من إعدادات المتصفح،
+      مع العلم أن تعطيل بعضها قد يؤثر في عمل بعض وظائف الموقع.
+    </p>
+
+  </section>
+
+  <!-- 07 مشاركة المعلومات -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">07</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+
+      استخدام المعلومات ومشاركتها
+    </h2>
+
+    <p>
+      تُستخدم المعلومات التقنية التي قد تتم معالجتها للأغراض المرتبطة
+      بتشغيل الخدمات وتقديم الإشعارات وحماية الأنظمة ومعالجة المشكلات التقنية.
+    </p>
+
+    <p>
+      لا نبيع البيانات الشخصية للمستخدمين ولا نتاجر بها.
+      وقد تتم مشاركة المعلومات بالقدر اللازم مع مزودي الخدمات التقنية
+      أو عند وجود التزام قانوني.
+    </p>
+
+  </section>
+
+  <!-- 08 حماية المعلومات -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">08</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+
+      حماية المعلومات والاحتفاظ بها
+    </h2>
+
+    <p>
+      نحرص على اتخاذ تدابير تقنية وتنظيمية مناسبة للمساعدة في حماية
+      المعلومات من الوصول غير المصرح به أو الاستخدام غير المناسب.
+    </p>
+
+    <p>
+      تختلف فترات الاحتفاظ بالمعلومات التقنية بحسب طبيعة الخدمة ومزودها
+      وإعداداته، وتخضع المعلومات التي تعالجها الخدمات الخارجية
+      لسياسات الاحتفاظ والحذف المعتمدة لديها.
+    </p>
+
+  </section>
+
+  <!-- 09 حذف الحساب -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">09</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9 9a3 3 0 0 1 6 0c0 2-3 3-3 5"/>
+        <path d="M12 17h.01"/>
+      </svg>
+
+      حذف الحساب والبيانات
+    </h2>
+
+    <p>
+      لا يوفر تطبيق معدودات نظاماً لإنشاء حسابات مستخدمين،
+      ولذلك لا توجد حسابات داخل التطبيق تتطلب إجراء حذف.
+    </p>
+
+    <p>
+      أما المعلومات التقنية التي قد تعالجها الخدمات الخارجية،
+      فيمكن أن تخضع لإجراءات الحذف والاحتفاظ المعتمدة لدى مزودي تلك الخدمات.
+    </p>
+
+    <p>
+      ويمكن التواصل معنا للاستفسار عن الخصوصية أو طلب المساعدة
+      بشأن المعلومات المرتبطة بالخدمات.
+    </p>
+
+  </section>
+
+  <!-- 10 خصوصية الأطفال -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">10</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+      </svg>
+
+      خصوصية الأطفال
+    </h2>
+
+    <p>
+      نحرص على احترام خصوصية المستخدمين من مختلف الفئات العمرية.
+      ولا نطلب إنشاء حساب أو تقديم معلومات شخصية مباشرة
+      لاستخدام الوظائف الأساسية.
+    </p>
+
+    <p>
+      إذا تبين لنا أن معلومات شخصية قد قُدمت إلينا بطريقة غير مناسبة،
+      فسنتعامل مع الأمر وفقاً للأنظمة والالتزامات المعمول بها.
+    </p>
+
+  </section>
+
+  <!-- 11 التعديلات -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">11</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <path d="M20 7v5h-5"/>
+        <path d="M4 17v-5h5"/>
+        <path d="M5.6 9a7 7 0 0 1 11.5-2L20 12"/>
+        <path d="M4 12l2.9 5a7 7 0 0 0 11.5-2"/>
+      </svg>
+
+      التعديلات على سياسة الخصوصية
+    </h2>
+
+    <p>
+      قد نقوم بتحديث هذه السياسة عند إضافة ميزات جديدة أو تغيير
+      الخدمات التقنية المستخدمة أو عند الحاجة إلى توضيح طريقة
+      التعامل مع المعلومات.
+    </p>
+
+    <p>
+      سيتم نشر النسخة المحدثة على هذه الصفحة مع تعديل تاريخ
+      آخر تحديث الموضح في الأعلى.
+    </p>
+
+  </section>
+
+  <!-- 12 التواصل -->
+  <section class="policy-section">
+
+    <h2>
+      <span class="section-number">12</span>
+
+      <svg class="section-icon" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="m3 7 9 6 9-6"/>
+      </svg>
+
+      التواصل معنا
+    </h2>
+
+    <p>
+      إذا كانت لديك أسئلة أو استفسارات أو ملاحظات تتعلق بسياسة
+      الخصوصية أو حماية المعلومات، يمكنك التواصل معنا عبر البريد الإلكتروني.
+    </p>
+
+    <div class="contact-card">
+
+      <p class="contact-label">
+        للاستفسارات والبيانات المتعلقة بالخصوصية والدعم
+      </p>
+
+      <!-- البريد الإلكتروني -->
+      <div class="contact-item">
+
+        <div class="contact-item-title">
+
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m3 7 9 6 9-6"/>
+          </svg>
+
+          البريد الإلكتروني
+
+        </div>
+
+        <a class="email-link"
+           href="mailto:contact@numbered.com">
+          contact@numbered.com
+        </a>
+
+      </div>
+
+      <!-- الموقع الرسمي -->
+      <div class="contact-item">
+
+        <div class="contact-item-title">
+
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18M12 3a15 15 0 0 1 0 18"/>
+          </svg>
+
+          الموقع الرسمي
+
+        </div>
+
+        <div class="website-box">
+
+          <a href="https://numbered.casacam.net/"
+             target="_blank"
+             rel="noopener noreferrer">
+            numbered.casacam.net
+          </a>
+
+          <svg viewBox="0 0 24 24">
+            <path d="M14 3h7v7"/>
+            <path d="M10 14 21 3"/>
+            <path d="M21 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6"/>
+          </svg>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- نهاية الصفحة -->
+  <footer>
+    جميع الحقوق محفوظة — معدودات 1448 هـ ©
+  </footer>
+
+</main>
+
+</body>
+</html>

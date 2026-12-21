@@ -11,8 +11,8 @@ object TvSettings {
 
     private var prefs: SharedPreferences? = null
 
-    /** عرض حركة الشعار عند فتح التطبيق. */
-    var intro by mutableStateOf(true)
+    /** عرض مقدمة الشعار عند فتح التطبيق (متوقفة حتى يفعّلها المستخدم). */
+    var intro by mutableStateOf(false)
         private set
 
     /** تشغيل التلاوة التالية تلقائيًا. */
@@ -36,7 +36,7 @@ object TvSettings {
     fun init(context: Context) {
         val p = context.getSharedPreferences("tv_settings", Context.MODE_PRIVATE)
         prefs = p
-        intro = p.getInt("intro", 1) == 1
+        intro = p.getInt("intro", 0) == 1
         autoNext = p.getInt("auto_next", 1) == 1
         dhikrAutoAdvance = p.getInt("dhikr_auto_advance", 1) == 1
         radioInBackground = p.getInt("radio_background", 1) == 1

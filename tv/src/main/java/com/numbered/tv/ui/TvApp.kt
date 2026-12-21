@@ -82,6 +82,13 @@ fun TvApp(
     var qr by remember { mutableStateOf<QrContent?>(null) }
     val showQr: (QrContent) -> Unit = { qr = it }
 
+    LaunchedEffect(vm.pendingChannel) {
+        vm.pendingChannel?.let { (channels, index) ->
+            vm.channelOpened()
+            onYouTube(channels, index)
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(NColors.Background)) {
         if (vm.showIntro) {
             // تخطيها بالريموت في MainActivity.dispatchKeyEvent
@@ -93,7 +100,8 @@ fun TvApp(
                 null -> MainScreen(vm, lists, onExit, onYouTube, showQr)
                 Overlay.Player -> PlayerScreen(vm)
                 Overlay.Search -> SearchScreen(vm)
-                Overlay.Settings -> SettingsScreen()
+                Overlay.Settings -> SettingsScreen(vm)
+                Overlay.Privacy -> PrivacyScreen()
                 is Overlay.Post -> PostScreen(vm, overlay.number, showQr)
                 is Overlay.Countdown -> CountdownScreen(vm, overlay.millis)
             }
