@@ -81,7 +81,6 @@ class TvViewModel(app: Application) : AndroidViewModel(app) {
     var dhikrCategory by mutableStateOf(defaultCategory())
 
     var searchQuery by mutableStateOf("")
-    var readerFilter by mutableStateOf<String?>(null)
 
     /** آخر بطاقة كان عليها التركيز في كل قسم. */
     val focusMemory: Map<Tab, FocusMemory> = Tab.entries.associateWith { FocusMemory() }

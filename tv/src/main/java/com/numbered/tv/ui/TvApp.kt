@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +39,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -85,13 +83,14 @@ fun TvApp(
 
     Box(Modifier.fillMaxSize().background(NColors.Background)) {
         if (vm.showIntro) {
+            // تخطيها بالريموت في MainActivity.dispatchKeyEvent
             Intro(vm::introDone)
         } else {
             val overlay = vm.overlay
             BackHandler(enabled = overlay != null) { vm.closeOverlay() }
             when (overlay) {
                 null -> MainScreen(vm, lists, onExit, onYouTube, showQr)
-                Overlay.Player -> PlayerScreen(vm, showQr)
+                Overlay.Player -> PlayerScreen(vm)
                 Overlay.Search -> SearchScreen(vm)
                 is Overlay.Post -> PostScreen(vm, overlay.number, showQr)
                 is Overlay.Countdown -> CountdownScreen(vm, overlay.millis, showQr)
@@ -184,7 +183,7 @@ private fun MainScreen(
                         contentFocus.tryFocus()
                     }
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.weight(1f))
             if (playerState.hasMedia) NowPlayingCard(playerState) { vm.open(Overlay.Player) }
@@ -229,7 +228,8 @@ private fun SidebarItem(tab: Tab, selected: Boolean, modifier: Modifier, onClick
             else -> NColors.Muted
         }
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (logo != 0) AsyncImage(logo, null, Modifier.size(30.dp), contentScale = ContentScale.Fit)
+            if (tab == Tab.Live) AnimatedLiveIcon(30.dp)
+            else if (logo != 0) AsyncImage(logo, null, Modifier.size(30.dp), contentScale = ContentScale.Fit)
             else Icon(painterResource(tab.icon()), null, Modifier.size(24.dp), tint = tint)
             Spacer(Modifier.width(12.dp))
             Text(tab.title, color = tint, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -274,29 +274,19 @@ private fun NowPlayingCard(state: PlayerUi, onClick: () -> Unit) {
     }
 }
 
-/** المقدمة: شعار الموقع المتحرك إن كان مضمّنًا، وإلا شعار معدودات بحركة ظهور. أي زر يتخطاها. */
+/** المقدمة: شعار الموقع المتحرك إن كان مضمّنًا، وإلا شعار معدودات بحركة ظهور. */
 @Composable
 private fun Intro(onDone: () -> Unit) {
     val context = LocalContext.current
     val gif = remember { optionalResource(context, "splash_intro", "raw") }
-    val focus = remember { FocusRequester() }
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        focus.tryFocus()
         appear.animateTo(1f, tween(900))
         delay(if (gif != 0) 4_600L else 1_100L)
         onDone()
     }
     Box(
-        Modifier
-            .fillMaxSize()
-            .focusRequester(focus)
-            // عند رفع الإصبع حتى لا تصل الضغطة نفسها إلى القائمة
-            .onPreviewKeyEvent {
-                if (it.isOk && !it.isDown) onDone()
-                it.isOk
-            }
-            .focusable(),
+        Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(

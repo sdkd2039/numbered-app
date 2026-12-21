@@ -64,8 +64,34 @@ class MainActivity : ComponentActivity() {
         vm.openDeepLink(type, id)
     }
 
+    /** الزر الذي تخطى المقدمة؛ نتجاهل بقية ضغطته حتى لا تفتح شيئًا في القائمة. */
+    private var introKey = 0
+
+    /** أثناء حركة الشعار: موافق (أو رجوع أو أي سهم) يوقفها فورًا من لحظة الضغط. */
+    private fun skipIntro(event: KeyEvent): Boolean {
+        val down = event.action == KeyEvent.ACTION_DOWN
+        if (introKey != 0 && event.keyCode == introKey && !(down && event.repeatCount == 0)) {
+            if (!down) introKey = 0
+            return true
+        }
+        if (!vm.showIntro) return false
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BACK,
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> Unit
+            else -> return false
+        }
+        if (down) {
+            introKey = event.keyCode
+            vm.introDone()
+        }
+        return true
+    }
+
     /** أزرار الوسائط في الريموت تعمل من أي شاشة داخل التطبيق. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (skipIntro(event)) return true
         val player = vm.player
         val action: (() -> Unit)? = when (event.keyCode) {
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> player::toggle

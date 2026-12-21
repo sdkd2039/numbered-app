@@ -74,6 +74,7 @@ import coil.compose.AsyncImage
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedtv.R
 
 // ------------------------------------------------------------------ التركيز
@@ -256,9 +257,24 @@ fun StationLogo(image: String?, size: Dp) {
 @Composable
 fun LiveBadge() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(9.dp).clip(CircleShape).background(NColors.Red))
-        Spacer(Modifier.width(6.dp))
+        LiveDot(16.dp)
+        Spacer(Modifier.width(5.dp))
         Text("مباشر", color = NColors.Red, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** نقطة «مباشر» الحمراء مع موجة هادئة حولها (نفس الجوال). */
+@Composable
+fun LiveDot(size: Dp, modifier: Modifier = Modifier) {
+    val t = rememberInfiniteTransition(label = "dot")
+    val wave by t.animateFloat(
+        0f, 1f, infiniteRepeatable(tween(2_200, easing = LinearEasing)), label = "wave"
+    )
+    Canvas(modifier.size(size)) {
+        val r = this.size.minDimension / 2f
+        val c = Offset(this.size.width / 2f, this.size.height / 2f)
+        drawCircle(NColors.Red.copy(alpha = (1f - wave) * 0.5f), radius = r * (0.45f + wave * 0.55f), center = c)
+        drawCircle(NColors.Red, radius = r * 0.45f, center = c)
     }
 }
 
@@ -321,10 +337,19 @@ private fun qrBitmap(text: String, side: Int = 480): Bitmap? =
         null
     }
 
+/**
+ * روابط أقسام الموقع التي يفتحها رمز QR على الجوال.
+ * عند نشر التطبيق في Google Play يكفي تغييرها هنا.
+ */
+object PhoneLinks {
+    const val REMAINING = Config.SITE_URL + "#remaining"
+    const val DHIKR = Config.SITE_URL + "#dhikr"
+}
+
 /** ما يظهر في نافذة QR. */
 data class QrContent(val title: String, val hint: String, val payload: String)
 
-/** المشاركة والتحميل على التلفزيون: يصوّر المستخدم الرمز بجواله ويكمل من هناك. */
+/** المشاركة على التلفزيون: يصوّر المستخدم الرمز بجواله ويكمل من هناك. */
 @Composable
 fun QrDialog(content: QrContent, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {

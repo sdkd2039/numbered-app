@@ -58,7 +58,7 @@ fun LiveScreen(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = ScreenPadding,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(CardGap)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -70,7 +70,7 @@ fun LiveScreen(
         if (lineup.radios.isNotEmpty()) {
             item { Text("الإذاعات", color = NColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             items(lineup.radios.chunked(2)) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     row.forEach { s ->
                         RadioCard(
                             s,
@@ -85,7 +85,7 @@ fun LiveScreen(
         if (lineup.channels.isNotEmpty()) {
             item { Text("القنوات", color = NColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             items(lineup.channels.chunked(2)) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     row.forEach { ch ->
                         ChannelCard(ch, Modifier.weight(1f).remembersFocus(memory, "ch:" + ch.name)) { watch(ch) }
                     }

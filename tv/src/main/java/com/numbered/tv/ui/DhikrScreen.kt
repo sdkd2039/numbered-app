@@ -75,13 +75,13 @@ fun DhikrScreen(vm: TvViewModel, onQr: (QrContent) -> Unit) {
     val category = vm.dhikrCategory
     val list = remember(section.items, category) { section.items.filter { it.category == category } }
 
-    Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 40.dp, top = 28.dp, bottom = 24.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 44.dp, top = 34.dp, bottom = 28.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Config.dhikrCategories.forEach { c ->
                 TvButton(c, { vm.dhikrCategory = c }, Modifier.width(120.dp), selected = c == category)
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
         when {
             list.isEmpty() && section.loading -> Loading()
             list.isEmpty() -> EmptyState(section.error ?: "لا توجد أذكار مضافة حاليًا") { vm.refreshDhikr() }
@@ -189,16 +189,15 @@ private fun DhikrCard(
                 Counter(count, dhikr.target, done, focused)
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.height(18.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             TvButton("السابق", { if (index > 0) page = index - 1 }, icon = R.drawable.ic_chevron_right)
             TvButton("التالي", { if (index < list.size - 1) page = index + 1 }, icon = R.drawable.ic_chevron_left)
-            TvButton("تصفير العداد", { vm.counter.reset(dhikr.id) }, icon = R.drawable.ic_refresh)
             TvButton(
                 "على الجوال",
                 {
                     onQr(
-                        QrContent("أذكار $category", "صوّر الرمز بجوالك لفتح أذكار معدودات", Config.SITE_URL)
+                        QrContent("أذكار $category", "صوّر الرمز بجوالك لفتح قسم الذكر", PhoneLinks.DHIKR)
                     )
                 },
                 icon = R.drawable.ic_qr

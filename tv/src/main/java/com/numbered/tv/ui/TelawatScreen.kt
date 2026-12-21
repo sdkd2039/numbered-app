@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,7 +51,10 @@ import com.sutstudio.numberedapp.data.Telawa
 import com.sutstudio.numberedtv.R
 import com.sutstudio.numberedtv.player.PlayerUi
 
-val ScreenPadding = PaddingValues(start = 22.dp, end = 40.dp, top = 28.dp, bottom = 36.dp)
+val ScreenPadding = PaddingValues(start = 28.dp, end = 44.dp, top = 34.dp, bottom = 44.dp)
+
+/** المسافة بين البطاقات في كل الأقسام. */
+val CardGap = 22.dp
 
 @Composable
 fun Loading() {
@@ -65,19 +67,11 @@ fun Loading() {
 fun TelawatScreen(vm: TvViewModel, playerState: PlayerUi, listState: LazyListState) {
     val section by vm.telawat.collectAsStateWithLifecycle()
     val memory = vm.focusMemory.getValue(Tab.Telawat)
-    val readers = remember(section.items) {
-        section.items.map { it.reader }.filter { it.isNotBlank() }.distinct()
-    }
-    val reader = vm.readerFilter?.takeIf { it in readers }
-    val shown = remember(section.items, reader) {
-        if (reader == null) section.items else section.items.filter { it.reader == reader }
-    }
-
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = ScreenPadding,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(CardGap)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,16 +85,6 @@ fun TelawatScreen(vm: TvViewModel, playerState: PlayerUi, listState: LazyListSta
                 )
             }
         }
-        // تصفية سريعة بالقارئ بدل الكتابة بالريموت
-        if (readers.size > 1) item {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
-            ) {
-                item { TvButton("كل القراء", { vm.readerFilter = null }, selected = reader == null) }
-                items(readers) { r -> TvButton(r, { vm.readerFilter = r }, selected = r == reader) }
-            }
-        }
         when {
             section.items.isEmpty() && section.loading -> item { Box(Modifier.height(240.dp)) { Loading() } }
             section.items.isEmpty() -> item {
@@ -108,15 +92,15 @@ fun TelawatScreen(vm: TvViewModel, playerState: PlayerUi, listState: LazyListSta
                     EmptyState(section.error ?: "لا توجد تلاوات متاحة حاليًا") { vm.refreshTelawat() }
                 }
             }
-            else -> items(shown.chunked(COLUMNS)) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            else -> items(section.items.chunked(COLUMNS)) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     row.forEach { t ->
                         TelawaCard(
                             t,
                             isCurrent = playerState.mediaId == t.id,
                             isPlaying = playerState.isPlaying,
                             modifier = Modifier.weight(1f).remembersFocus(memory, t.id)
-                        ) { vm.playTelawa(shown, t) }
+                        ) { vm.playTelawa(section.items, t) }
                     }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }

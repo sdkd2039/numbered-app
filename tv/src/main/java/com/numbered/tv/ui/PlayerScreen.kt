@@ -72,8 +72,7 @@ private const val HIDE_AFTER_MS = 5_000L
  */
 @Composable
 fun PlayerScreen(
-    vm: TvViewModel,
-    onQr: (QrContent) -> Unit
+    vm: TvViewModel
 ) {
     val player = vm.player
     val state by player.state.collectAsStateWithLifecycle()
@@ -221,15 +220,6 @@ fun PlayerScreen(
                         state = state,
                         player = player,
                         playFocus = playFocus,
-                        onQr = {
-                            onQr(
-                                QrContent(
-                                    state.title,
-                                    "صوّر الرمز بجوالك لفتح التلاوة أو تحميلها",
-                                    state.url
-                                )
-                            )
-                        },
                         onStop = {
                             player.stop()
                             vm.closeOverlay()
@@ -306,7 +296,6 @@ private fun ControlButtons(
     state: PlayerUi,
     player: TvPlayer,
     playFocus: FocusRequester,
-    onQr: () -> Unit,
     onStop: () -> Unit
 ) {
     val telawa = state.kind == MediaKind.Telawa
@@ -347,7 +336,6 @@ private fun ControlButtons(
                 active = state.speed != 1f,
                 text = "${state.speed.toString().removeSuffix(".0")}×"
             )
-            TvIconButton(R.drawable.ic_qr, "فتح على الجوال", onQr)
         }
         TvIconButton(R.drawable.ic_close, "إيقاف وإغلاق", onStop)
     }

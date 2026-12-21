@@ -70,7 +70,7 @@ fun PulseScreen(vm: TvViewModel, listState: LazyListState) {
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = ScreenPadding,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(CardGap)
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -90,7 +90,7 @@ fun PulseScreen(vm: TvViewModel, listState: LazyListState) {
                 }
             }
             else -> items(section.items.chunked(2)) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                     row.forEach { post ->
                         PostCard(post, Modifier.weight(1f).remembersFocus(memory, post.number)) {
                             vm.open(Overlay.Post(post.number))

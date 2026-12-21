@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.sutstudio.numberedapp.data.Config
 import com.sutstudio.numberedapp.data.Occasion
 import com.sutstudio.numberedtv.R
 import kotlinx.coroutines.delay
@@ -52,11 +51,12 @@ private fun displayName(name: String): String = when {
     else -> name
 }
 
+/** صور بلا اسم مكتوب، فلا يتداخل مع العد التنازلي؛ الاسم نكتبه نحن. */
 private fun poster(name: String): Int = when {
-    name.contains("رمضان") -> R.drawable.remaining_ramadan
-    name.contains("الفطر") -> R.drawable.remaining_eid_fitr
-    name.contains("الأضحى") || name.contains("الاضحى") -> R.drawable.remaining_eid_adha
-    name.contains("عشر") -> R.drawable.remaining_hajj
+    name.contains("رمضان") -> R.drawable.occasion_ramadan
+    name.contains("الفطر") -> R.drawable.occasion_eid_fitr
+    name.contains("الأضحى") || name.contains("الاضحى") -> R.drawable.occasion_eid_adha
+    name.contains("عشر") -> R.drawable.occasion_hajj
     else -> R.drawable.tv_banner
 }
 
@@ -90,18 +90,18 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = ScreenPadding,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(CardGap)
     ) {
         item { ScreenTitle(if (year != null) "العد التنازلي للعام $year هـ" else "العد التنازلي") }
         if (upcoming.isEmpty()) item {
             Box(Modifier.height(280.dp)) { EmptyState("لا توجد مواعيد قادمة مضافة حاليًا") }
         }
         items(upcoming.chunked(2)) { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                 row.forEach { o ->
                     TvSurface(
                         onClick = { vm.open(Overlay.Countdown(o.millis)) },
-                        modifier = Modifier.weight(1f).height(206.dp).remembersFocus(memory, o.millis),
+                        modifier = Modifier.weight(1f).height(236.dp).remembersFocus(memory, o.millis),
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Column {
@@ -112,8 +112,16 @@ fun RemainingScreen(vm: TvViewModel, listState: LazyListState) {
                                 contentScale = ContentScale.Crop
                             )
                             Text(
+                                displayName(o.name),
+                                Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp),
+                                color = NColors.Text,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                            Text(
                                 "${o.hijriDate} - ${o.gregorianDate}",
-                                Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp),
+                                Modifier.padding(horizontal = 14.dp),
                                 color = NColors.Muted,
                                 fontSize = 12.sp,
                                 maxLines = 1
@@ -186,7 +194,7 @@ fun CountdownScreen(vm: TvViewModel, millis: Long, onQr: (QrContent) -> Unit) {
                     }
                     e.isOk -> {
                         if (!e.isDown && o != null) onQr(
-                            QrContent(displayName(o.name), "صوّر الرمز بجوالك لمتابعة العد التنازلي", Config.SITE_URL)
+                            QrContent(displayName(o.name), "صوّر الرمز بجوالك لفتح قسم المتبقي", PhoneLinks.REMAINING)
                         )
                         true
                     }
@@ -208,6 +216,8 @@ fun CountdownScreen(vm: TvViewModel, millis: Long, onQr: (QrContent) -> Unit) {
                 .padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Text(displayName(o.name), color = NColors.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
             TimeRow(o.millis - now, 34.sp, 14.sp, Modifier.width(620.dp))
             Spacer(Modifier.height(8.dp))
             Text("${o.hijriDate} - ${o.gregorianDate}", color = NColors.Text, fontSize = 15.sp)
