@@ -115,7 +115,7 @@ private fun GlowingBackdrop() {
         Modifier
             .width(900.dp)
             .graphicsLayer {
-                alpha = 0.2f
+                alpha = 0.14f
                 // طبقة مستقلة حتى يلوّن التوهج حروف الشعار فقط لا ما خلفها
                 compositingStrategy = CompositingStrategy.Offscreen
             }

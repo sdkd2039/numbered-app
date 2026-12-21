@@ -15,8 +15,8 @@ object TvSettings {
     var intro by mutableStateOf(true)
         private set
 
-    /** تشغيل التلاوة التالية تلقائيًا (متوقف افتراضيًا). */
-    var autoNext by mutableStateOf(false)
+    /** تشغيل التلاوة التالية تلقائيًا. */
+    var autoNext by mutableStateOf(true)
         private set
 
     /** الانتقال للذكر التالي بعد اكتمال العدد. */
@@ -37,7 +37,7 @@ object TvSettings {
         val p = context.getSharedPreferences("tv_settings", Context.MODE_PRIVATE)
         prefs = p
         intro = p.getInt("intro", 1) == 1
-        autoNext = p.getInt("auto_next", 0) == 1
+        autoNext = p.getInt("auto_next", 1) == 1
         dhikrAutoAdvance = p.getInt("dhikr_auto_advance", 1) == 1
         radioInBackground = p.getInt("radio_background", 1) == 1
         dhikrTextSize = p.getInt("dhikr_text_size", 0).coerceIn(0, 2)
